@@ -1,4 +1,4 @@
-# 1.1.5
+# 1.2.0
 
 *   **Honey bottles can be drunk on a full hunger bar**, as in 1.15, so they cure Poison any time.
 *   **Mobs avoid walking over honey blocks** when they find a path, as in 1.15: a step on honey costs them as much as one beside fire.
