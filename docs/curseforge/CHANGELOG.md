@@ -12,6 +12,9 @@
 *   **Ender pearls wait for a thrower who logs out**: back before it lands, you're teleported, as in 1.15. The pearl used to vanish.
 *   **Water and lava buckets can't wash away end portal blocks**, from a dispenser or by hand, as in 1.15. A dispenser throws the bucket out instead.
 *   **Village & Pillage's scaffolding burns for 2 items** in a furnace (400 ticks), as in 1.15. Bamboo still burns for a quarter.
+*   **Sculk sensors hear honey being bottled from a hive** (`fluid_pickup`, as in 1.19), with a backport that has vibrations installed.
+
+Needs Backport Core 1.5.0 or newer.
 
 # 1.1.4
 

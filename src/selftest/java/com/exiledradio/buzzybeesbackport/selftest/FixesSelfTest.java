@@ -1,5 +1,12 @@
 package com.exiledradio.buzzybeesbackport.selftest;
 
+import com.exiledradio.backportcore.gameevent.GameEvent;
+import com.exiledradio.backportcore.gameevent.GameEventContext;
+import com.exiledradio.backportcore.gameevent.GameEventListener;
+import com.exiledradio.backportcore.gameevent.GameEvents;
+import com.exiledradio.backportcore.gameevent.PositionSource;
+import com.exiledradio.buzzybeesbackport.bee.BeeContent;
+import com.exiledradio.buzzybeesbackport.bee.TileEntityBeehive;
 import com.exiledradio.buzzybeesbackport.tweaks.AdvancementTweaks;
 
 import net.minecraft.advancements.Advancement;
@@ -26,18 +33,24 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEntitySpawner;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.FillBucketEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 
 /** 1.15's smaller fixes from the xisumavoid audit (round 3). */
 public final class FixesSelfTest implements SelfTest {
@@ -55,6 +68,7 @@ public final class FixesSelfTest implements SelfTest {
         buckets(c);
         slimes(c);
         beeXp(c);
+        hiveVibration(c);
     }
 
     /** The inventory criterion of a recipe advancement, tested against an inventory (no rewards are given). */
@@ -202,5 +216,83 @@ public final class FixesSelfTest implements SelfTest {
             high = Math.max(high, v);
         }
         c.ok(low == 1 && high == 3, "a bee drops 1 to 3 XP: " + low + "-" + high);
+    }
+
+    /** Our own switch for game events, on only while this test listens. */
+    private static volatile boolean listening;
+    private static boolean required;
+
+    /** 1.19: bottling a full hive is heard as fluid_pickup, once, from the player. */
+    private void hiveVibration(Check c) {
+        if (!required) {
+            GameEvents.require("1.19", () -> listening);
+            required = true;
+        }
+        BlockPos pos = c.area().add(28, 1, 20);
+        c.world.setBlockState(pos, BeeContent.beehive.getDefaultState(), 3);
+        TileEntityBeehive hive = (TileEntityBeehive) c.world.getTileEntity(pos);
+        final List<String> heard = new ArrayList<String>();
+        final BlockPos ear = pos.up(2);
+        GameEventListener listener = new GameEventListener() {
+            @Override
+            public PositionSource position() {
+                return new PositionSource.Block(ear);
+            }
+
+            @Override
+            public int radius() {
+                return 8;
+            }
+
+            @Override
+            public boolean handle(WorldServer world, GameEvent event, Vec3d origin, GameEventContext context) {
+                heard.add(event.name() + "@" + new BlockPos(origin) + (context.source != null ? " by " + context.source.getName() : ""));
+                return true;
+            }
+
+            @Override
+            public boolean immediate() {
+                return true;
+            }
+        };
+        EntityPlayerMP player = Players.real(c.world, "hivebottle");
+        player.setPosition(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5);
+        listening = true;
+        GameEvents.add(c.world, listener);
+        try {
+            hive.setHoneyLevel(5);
+            calm(c, pos);
+            player.setHeldItem(EnumHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
+            MinecraftForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, EnumHand.MAIN_HAND, pos, EnumFacing.SOUTH, new Vec3d(0.5, 0.5, 0.5)));
+            BeeContent.beehive.onBlockActivated(c.world, pos, c.world.getBlockState(pos), player, EnumHand.MAIN_HAND, EnumFacing.SOUTH, 0.5F, 0.5F, 0.5F);
+            MinecraftForge.EVENT_BUS.post(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
+            int pickups = 0;
+            int changes = 0;
+            for (String h : heard) {
+                if (h.contains("@" + pos)) {
+                    pickups += h.contains("fluid_pickup") && h.contains(player.getName()) ? 1 : 0;
+                    changes += h.contains("block_change") ? 1 : 0;
+                }
+            }
+            c.eq(0, hive.getHoneyLevel(), "the bottle took the honey");
+            c.eq(1, pickups, "bottling a hive is heard as one fluid_pickup from the player: " + heard);
+            c.eq(0, changes, "and not also as a block change");
+            heard.clear();
+            listening = false;
+            hive.setHoneyLevel(5);
+            player.setHeldItem(EnumHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
+            BeeContent.beehive.onBlockActivated(c.world, pos, c.world.getBlockState(pos), player, EnumHand.MAIN_HAND, EnumFacing.SOUTH, 0.5F, 0.5F, 0.5F);
+            c.ok(heard.isEmpty(), "with no backport hearing, nothing is emitted: " + heard);
+        } finally {
+            listening = false;
+            GameEvents.remove(c.world, listener);
+            c.world.setBlockToAir(pos.down());
+            c.world.setBlockToAir(pos);
+        }
+    }
+
+    /** Fire right under the hive calms it (BeeSmoke), so no bees come out. */
+    private static void calm(Check c, BlockPos pos) {
+        c.world.setBlockState(pos.down(), Blocks.FIRE.getDefaultState(), 2);
     }
 }

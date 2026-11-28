@@ -1,5 +1,9 @@
 package com.exiledradio.buzzybeesbackport.bee;
 
+import com.exiledradio.backportcore.gameevent.GameEvent;
+import com.exiledradio.backportcore.gameevent.GameEventContext;
+import com.exiledradio.backportcore.gameevent.GameEventEmitters;
+import com.exiledradio.backportcore.gameevent.GameEvents;
 import com.exiledradio.buzzybeesbackport.api.BeeSmoke;
 import com.exiledradio.buzzybeesbackport.common.Advancements;
 import com.exiledradio.buzzybeesbackport.common.Owners;
@@ -123,6 +127,18 @@ public class BlockBeehive extends Block {
 
     // ---- harvesting honey ----
 
+    /**
+     * 1.19's {@code BeehiveBlock.use} posts {@code fluid_pickup} from the player when a bottle takes the honey, for
+     * Backport Core's sensors (silent unless a backport with game events is installed). Core's click comparison is
+     * told, so it doesn't also post the hive's change.
+     */
+    static void bottled(World world, BlockPos pos, EntityPlayer player) {
+        if (GameEvents.active()) {
+            GameEvents.emit(world, GameEvent.FLUID_PICKUP, pos, GameEventContext.of(player));
+            GameEventEmitters.alreadyEmitted(world, pos);
+        }
+    }
+
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
             EnumFacing side, float hitX, float hitY, float hitZ) {
@@ -151,6 +167,7 @@ public class BlockBeehive extends Block {
                 } else if (!player.inventory.addItemStackToInventory(honey)) {
                     player.dropItem(honey, false);
                 }
+                bottled(world, pos, player);
             }
             harvested = true;
             bottle = true;
