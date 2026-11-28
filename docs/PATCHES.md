@@ -179,6 +179,8 @@ not find the exact shape it expects changes nothing and logs a warning; it never
     `PathNodeType t = WorldTweaks.neighbors(world, x, y, z, type, this.entity); if (t != null) return t;` (the one
     branch, with its frame). The hook runs 1.15's check, keeping 1.12.2's order of precedence and Forge's path
     types for modded blocks; switched off it returns null and 1.12.2's check runs.
+*   **Honey (1.1.5)**: the hook first returns `DANGER_OTHER` for a walkable node over a honey block, whatever the
+    switch: 1.15 types it `STICKY_HONEY` (cost 8, no neighbor check), which 1.12.2 lacks; `DANGER_OTHER` costs the same.
 *   **Tested**: applied; a node beside lava one block down, and one diagonally beside lava, are `DANGER_FIRE` (both
     `WALKABLE` switched off); a node away from lava stays `WALKABLE`.
 

@@ -8,11 +8,13 @@ import net.minecraft.block.BlockRailBase;
 import net.minecraft.block.BlockSponge;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.monster.EntityEnderman;
 import net.minecraft.entity.monster.EntityPigZombie;
 import net.minecraft.entity.monster.EntityPolarBear;
+import net.minecraft.entity.monster.EntityShulker;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.passive.AbstractHorse;
 import net.minecraft.entity.passive.EntityChicken;
@@ -34,9 +36,11 @@ import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
@@ -46,6 +50,7 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
+import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
@@ -127,6 +132,39 @@ public final class Tweaks {
     }
 
     static final ResourceLocation SCAFFOLDING = new ResourceLocation("villagerbackport", "scaffolding");
+
+    // ---- magma under mobs that make no steps ----
+
+    private static final Method CAN_TRIGGER_WALKING = ReflectionHelper.findMethod(Entity.class, "canTriggerWalking", "func_70041_e_");
+
+    /**
+     * 1.12.2's {@code Entity.move} calls {@code onEntityWalk} only for entities that make steps, so guardians, elder
+     * guardians, squid, silverfish, endermites and bats never take magma damage. 1.15 (19w34a) calls it for anything
+     * on the ground that isn't sneaking. This runs the magma block's own {@code onEntityWalk} for those mobs (fire
+     * immunity and Frost Walker still protect them), and only for them, so no one is hurt twice. Shulkers are left out
+     * as in 1.15. Only magma: the other blocks' walk effects stay as 1.12.2 has them.
+     */
+    @SubscribeEvent
+    public static void magmaUnderStepless(LivingEvent.LivingUpdateEvent event) {
+        EntityLivingBase living = event.getEntityLiving();
+        if (!on() || living.world.isRemote || !living.onGround || living.isSneaking() || living instanceof EntityShulker) {
+            return;
+        }
+        BlockPos pos = new BlockPos(MathHelper.floor(living.posX), MathHelper.floor(living.posY - 0.2), MathHelper.floor(living.posZ));
+        IBlockState state = living.world.getBlockState(pos);
+        if (state.getBlock() != Blocks.MAGMA || makesSteps(living)) {
+            return;
+        }
+        state.getBlock().onEntityWalk(living.world, pos, living);
+    }
+
+    static boolean makesSteps(Entity entity) {
+        try {
+            return (Boolean) CAN_TRIGGER_WALKING.invoke(entity);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return true;
+        }
+    }
 
     /** Wet sponge in the Nether: dry at once, with a hiss and a puff (1.15's {@code WetSpongeBlock}). */
     @SubscribeEvent

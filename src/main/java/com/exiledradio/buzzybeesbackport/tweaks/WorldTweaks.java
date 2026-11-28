@@ -1,6 +1,7 @@
 package com.exiledradio.buzzybeesbackport.tweaks;
 
 import com.exiledradio.buzzybeesbackport.ModConfig;
+import com.exiledradio.buzzybeesbackport.honey.BlockHoney;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockPistonMoving;
@@ -20,7 +21,7 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>P7 {@link #portalSearchTop}: an entity coming through a portal finds a portal in the top half of the Nether.</li>
- *   <li>P8 {@link #neighbors}: mobs keep away from lava when they find a path.</li>
+ *   <li>P8 {@link #neighbors}: mobs keep away from lava when they find a path, and avoid walking over honey.</li>
  *   <li>P9 {@link #killsFarmland}: a block a piston pushes over farmland no longer turns it to dirt.</li>
  * </ul>
  * Each answers as 1.12.2 does with its switch (or the whole tweaks stream) off.
@@ -49,6 +50,14 @@ public final class WorldTweaks {
     // ------------------------------------------------------------------------------------------ P8 lava
 
     /**
+     * A node on a honey block (19w41a): 1.15's {@code WalkNodeProcessor} gives a node over honey its own type,
+     * {@code STICKY_HONEY}, which costs a mob 8 to step on and skips the neighbor check. 1.12.2 has no such type, and
+     * DANGER_OTHER costs the same 8 and is just as passable, so mobs go round honey where they can. Honey is a 1.15
+     * block, so there is no 1.12.2 behavior to keep and no switch.
+     */
+    static final PathNodeType HONEY = PathNodeType.DANGER_OTHER;
+
+    /**
      * Run first in {@code WalkNodeProcessor.checkNeighborBlocks}; null lets 1.12.2's run. 1.15's
      * {@code checkNeighbourBlocks}: a walkable node next to cactus, fire or lava is a danger, and 1.15 looks at the
      * 26 blocks around (above and below too), not only the 8 at the same height, and counts lava with fire. A danger
@@ -57,6 +66,9 @@ public final class WorldTweaks {
      */
     @Nullable
     public static PathNodeType neighbors(IBlockAccess world, int x, int y, int z, PathNodeType type, @Nullable EntityLiving entity) {
+        if (type == PathNodeType.WALKABLE && y >= 1 && world.getBlockState(new BlockPos(x, y - 1, z)).getBlock() instanceof BlockHoney) {
+            return HONEY;
+        }
         if (!Tweaks.on() || !ModConfig.tweaks.lavaPathing) {
             return null;
         }

@@ -3,16 +3,25 @@ package com.exiledradio.buzzybeesbackport.selftest;
 import com.exiledradio.buzzybeesbackport.ModConfig;
 import com.exiledradio.buzzybeesbackport.asm.HiddenEffectsTransformer;
 import com.exiledradio.buzzybeesbackport.asm.WorldTweaksTransformer;
+import com.exiledradio.buzzybeesbackport.honey.HoneyContent;
 import com.exiledradio.buzzybeesbackport.tweaks.HiddenEffects;
 import com.exiledradio.buzzybeesbackport.tweaks.WorldTweaks;
 
 import net.minecraft.block.BlockPortal;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
+import net.minecraft.entity.monster.EntityElderGuardian;
+import net.minecraft.entity.monster.EntityEndermite;
+import net.minecraft.entity.monster.EntityGuardian;
+import net.minecraft.entity.monster.EntityShulker;
+import net.minecraft.entity.monster.EntitySilverfish;
 import net.minecraft.entity.monster.EntityZombie;
+import net.minecraft.entity.passive.EntityBat;
 import net.minecraft.entity.passive.EntityPig;
+import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.MobEffects;
 import net.minecraft.nbt.NBTTagCompound;
@@ -24,6 +33,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Teleporter;
 import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 /**
@@ -51,6 +62,8 @@ public final class MechanicsSelfTest implements SelfTest {
         hidden(c);
         portals(c);
         lava(c);
+        honey(c);
+        magma(c);
         farmland(c);
     }
 
@@ -184,6 +197,62 @@ public final class MechanicsSelfTest implements SelfTest {
         } finally {
             ModConfig.tweaks.lavaPathing = true;
         }
+    }
+
+    // --------------------------------------------------------------------------------------------- honey
+
+    private void honey(Check c) {
+        BlockPos base = c.area();
+        BlockPos on = base.add(24, 0, 24);
+        c.world.setBlockState(on.down(), HoneyContent.honeyBlock.getDefaultState(), 2 | 16);
+        WalkNodeProcessor walk = new WalkNodeProcessor();
+        c.eq(PathNodeType.DANGER_OTHER, walk.getPathNodeType(c.world, on.getX(), on.getY(), on.getZ()), "a node on honey costs 8, as 1.15's STICKY_HONEY");
+        c.ok(Math.abs(PathNodeType.DANGER_OTHER.getPriority() - 8.0F) < 1e-4, "that cost is 8");
+        c.eq(PathNodeType.WALKABLE, walk.getPathNodeType(c.world, on.getX() + 1, on.getY(), on.getZ()), "a node beside honey is plain walkable");
+        ModConfig.tweaks.lavaPathing = false;
+        try {
+            c.eq(PathNodeType.DANGER_OTHER, walk.getPathNodeType(c.world, on.getX(), on.getY(), on.getZ()), "honey costs 8 with lava pathing off too");
+        } finally {
+            ModConfig.tweaks.lavaPathing = true;
+        }
+        c.world.setBlockState(on.down(), Blocks.STONE.getDefaultState(), 2 | 16);
+    }
+
+    // --------------------------------------------------------------------------------------------- magma
+
+    /** The mob stands on magma and gets one living update; returns the health it lost. */
+    private float onMagma(Check c, EntityLivingBase mob, BlockPos top) {
+        mob.setPosition(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+        mob.onGround = true;
+        float before = mob.getHealth();
+        MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingUpdateEvent(mob));
+        return before - mob.getHealth();
+    }
+
+    private void magma(Check c) {
+        BlockPos top = c.area().add(28, 0, 28);
+        c.world.setBlockState(top.down(), Blocks.MAGMA.getDefaultState(), 2 | 16);
+        c.ok(onMagma(c, new EntitySilverfish(c.world), top) > 0.5F, "magma hurts a silverfish");
+        c.ok(onMagma(c, new EntityEndermite(c.world), top) > 0.5F, "magma hurts an endermite");
+        c.ok(onMagma(c, new EntityBat(c.world), top) > 0.5F, "magma hurts a bat on the ground");
+        c.ok(onMagma(c, new EntitySquid(c.world), top) > 0.5F, "magma hurts a squid");
+        c.ok(onMagma(c, new EntityGuardian(c.world), top) > 0.5F, "magma hurts a guardian");
+        c.ok(onMagma(c, new EntityElderGuardian(c.world), top) > 0.5F, "magma hurts an elder guardian");
+        c.eq(0.0F, onMagma(c, new EntityShulker(c.world), top), "a shulker is left alone, as in 1.15");
+        // Mobs that make steps get 1.12.2's own magma damage from Entity.move; this adds none on top.
+        c.eq(0.0F, onMagma(c, new EntityZombie(c.world), top), "a zombie gets no second hit from this");
+        EntitySilverfish resistant = new EntitySilverfish(c.world);
+        resistant.addPotionEffect(new PotionEffect(MobEffects.FIRE_RESISTANCE, 200));
+        c.eq(0.0F, onMagma(c, resistant, top), "Fire Resistance still protects");
+        EntitySilverfish air = new EntitySilverfish(c.world);
+        air.setPosition(top.getX() + 0.5, top.getY() + 3, top.getZ() + 0.5);
+        air.onGround = false;
+        float before = air.getHealth();
+        MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingUpdateEvent(air));
+        c.eq(before, air.getHealth(), "a silverfish off the ground is not hurt");
+        EntitySilverfish stone = new EntitySilverfish(c.world);
+        c.world.setBlockState(top.down(), Blocks.STONE.getDefaultState(), 2 | 16);
+        c.eq(0.0F, onMagma(c, stone, top), "plain stone does nothing");
     }
 
     // ------------------------------------------------------------------------------------------ farmland

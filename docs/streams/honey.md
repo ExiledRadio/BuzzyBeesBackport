@@ -68,7 +68,7 @@ Package `honey`. Config `honey` (`enabled`). Built in the first session.
 *   Sounds playing, and the client half of the piston carrying (`honey/client/HoneyClient`, same code as the
     server half on the client's world).
 *   A real piston contraption in a running world (the test drives the piston tile entity directly).
-*   Not done: mobs preferring not to path over honey (1.12.2's path node types come from the block a mob
-    would stand in, not the one under it, so there is no patch-free hook), and sprinting on honey (1.15
-    only slows it).
+*   Mobs avoid pathing over honey (1.1.5): P8's hook in `checkNeighborBlocks` makes a walkable node over honey
+    `DANGER_OTHER`, which costs 8 like 1.15's `STICKY_HONEY` (`tweaks/WorldTweaks.java`).
+*   Not done: sprinting on honey (1.15 only slows it).
 *   Languages other than English: stream L.
