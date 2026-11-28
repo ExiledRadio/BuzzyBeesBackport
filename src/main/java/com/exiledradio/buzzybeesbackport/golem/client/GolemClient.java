@@ -58,7 +58,8 @@ public final class GolemClient {
 
             @Override
             public boolean shouldCombineTextures() {
-                return false;
+                // Part of the golem's body: takes the hurt and death tint, as 1.15's IronGolemCracksLayer does.
+                return true;
             }
         });
         BuzzyBeesBackport.LOGGER.info("Iron golem cracks added to {}", render.getClass().getName());
