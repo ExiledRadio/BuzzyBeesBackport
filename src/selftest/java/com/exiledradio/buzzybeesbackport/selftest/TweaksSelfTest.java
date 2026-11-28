@@ -1,6 +1,7 @@
 package com.exiledradio.buzzybeesbackport.selftest;
 
 import com.exiledradio.buzzybeesbackport.tweaks.PlayerTweaks;
+import com.exiledradio.buzzybeesbackport.tweaks.Tweaks;
 
 import net.minecraft.block.BlockBed;
 import net.minecraft.block.BlockCake;
@@ -12,13 +13,16 @@ import net.minecraft.block.BlockSponge;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
+import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.monster.EntityEnderman;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.passive.EntityCow;
+import net.minecraft.entity.passive.EntityOcelot;
 import net.minecraft.entity.passive.EntityParrot;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Biomes;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.init.PotionTypes;
@@ -26,7 +30,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.tileentity.MobSpawnerBaseLogic;
 import net.minecraft.tileentity.TileEntityFurnace;
+import net.minecraft.tileentity.TileEntityMobSpawner;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
@@ -37,7 +43,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameType;
 import net.minecraft.world.WorldServer;
+import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingSpawnEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
@@ -227,11 +235,84 @@ public final class TweaksSelfTest implements SelfTest {
         }
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(null, c.world, new Random(), 0, 0, false));
         c.ok(young > 5 && young < 45, "about 5% of cows spawned with a chunk are calves: " + young + "/400");
+        // A neighbor populated in the middle of a chunk's population: its end doesn't end the outer one.
+        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(null, c.world, new Random(), 0, 0, false));
+        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(null, c.world, new Random(), 1, 0, false));
+        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(null, c.world, new Random(), 1, 0, false));
+        int nested = 0;
+        for (int i = 0; i < 400; i++) {
+            EntityCow cow = new EntityCow(c.world);
+            cow.setPosition(base.getX() + 16 + (i % 10), base.getY() + 1, base.getZ() + 16 + (i / 40));
+            c.world.spawnEntity(cow);
+            if (cow.isChild()) {
+                nested++;
+            }
+            cow.setDead();
+        }
+        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(null, c.world, new Random(), 0, 0, false));
+        c.ok(nested > 5 && nested < 45, "after a nested chunk, the outer chunk's cows still get the 5%: " + nested + "/400");
         EntityCow later = new EntityCow(c.world);
         later.setPosition(base.getX() + 16, base.getY() + 1, base.getZ() + 16);
         c.world.spawnEntity(later);
         c.ok(!later.isChild(), "a cow spawned otherwise is not touched");
         later.setDead();
+        ocelots(c);
+    }
+
+    /** Ocelots as the wiki has current Java: groups of 1 to 3 in jungles, 5% babies in the regular spawn cycle. */
+    private void ocelots(Check c) {
+        Biome.SpawnListEntry jungle = null;
+        for (Biome.SpawnListEntry e : Biomes.JUNGLE.getSpawnableList(EnumCreatureType.MONSTER)) {
+            if (e.entityClass == EntityOcelot.class) {
+                jungle = e;
+            }
+        }
+        c.ok(jungle != null && jungle.minGroupCount == 1 && jungle.maxGroupCount == 3, "jungle ocelots come in groups of 1 to 3");
+        boolean edge = false;
+        for (EnumCreatureType type : EnumCreatureType.values()) {
+            for (Biome.SpawnListEntry e : Biomes.JUNGLE_EDGE.getSpawnableList(type)) {
+                edge |= e.entityClass == EntityOcelot.class;
+            }
+        }
+        c.ok(!edge, "still no ocelots at a jungle's edge");
+        c.ok(Math.abs(Tweaks.babyChance(new EntityOcelot(c.world)) - 0.05F) < 1e-6, "an ocelot's baby chance is 5%");
+
+        int young = 0;
+        for (int i = 0; i < 1000; i++) {
+            if (specialSpawn(c, null).isChild()) {
+                young++;
+            }
+        }
+        c.ok(young > 15 && young < 95, "about 5% of ocelots from the regular cycle are babies: " + young + "/1000");
+        MobSpawnerBaseLogic spawner = new TileEntityMobSpawner().getSpawnerBaseLogic();
+        int fromSpawner = 0;
+        for (int i = 0; i < 200; i++) {
+            if (specialSpawn(c, spawner).isChild()) {
+                fromSpawner++;
+            }
+        }
+        c.eq(0, fromSpawner, "a spawner's ocelots are left alone");
+        // With a chunk, only the chunk-generation chance applies, so the two never stack.
+        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(null, c.world, new Random(), 0, 0, false));
+        int populating = 0;
+        try {
+            for (int i = 0; i < 200; i++) {
+                if (specialSpawn(c, null).isChild()) {
+                    populating++;
+                }
+            }
+        } finally {
+            MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(null, c.world, new Random(), 0, 0, false));
+        }
+        c.eq(0, populating, "no regular-cycle chance during chunk generation");
+    }
+
+    private EntityOcelot specialSpawn(Check c, MobSpawnerBaseLogic spawner) {
+        EntityOcelot ocelot = new EntityOcelot(c.world);
+        BlockPos at = c.area().add(20, 1, 20);
+        ocelot.setPosition(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MinecraftForge.EVENT_BUS.post(new LivingSpawnEvent.SpecialSpawn(ocelot, c.world, at.getX() + 0.5F, at.getY(), at.getZ() + 0.5F, spawner));
+        return ocelot;
     }
 
     private void players(Check c) {

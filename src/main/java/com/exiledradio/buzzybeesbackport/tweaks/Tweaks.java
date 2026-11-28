@@ -10,6 +10,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EntityAgeable;
+import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.monster.EntityEnderman;
 import net.minecraft.entity.monster.EntityPigZombie;
@@ -20,6 +21,7 @@ import net.minecraft.entity.passive.AbstractHorse;
 import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntityCow;
 import net.minecraft.entity.passive.EntityLlama;
+import net.minecraft.entity.passive.EntityOcelot;
 import net.minecraft.entity.passive.EntityParrot;
 import net.minecraft.entity.passive.EntityPig;
 import net.minecraft.entity.passive.EntitySheep;
@@ -38,9 +40,11 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingSpawnEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
@@ -48,12 +52,12 @@ import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -66,8 +70,15 @@ import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid = BuzzyBeesBackport.MOD_ID)
 public final class Tweaks {
 
-    /** Worlds in the middle of populating a chunk: animals joining then are its generation spawns. */
-    private static final Set<World> POPULATING = Collections.newSetFromMap(Collections.synchronizedMap(new WeakHashMap<World, Boolean>()));
+    /**
+     * How deep each world is in populating chunks: animals joining then are generation spawns. A depth, not a flag:
+     * populating one chunk can populate a neighbor, whose end must not end the outer one.
+     */
+    private static final Map<World, Integer> POPULATING = Collections.synchronizedMap(new WeakHashMap<World, Integer>());
+
+    static boolean isPopulating(World world) {
+        return POPULATING.containsKey(world);
+    }
 
     private Tweaks() {
     }
@@ -294,18 +305,18 @@ public final class Tweaks {
 
     @SubscribeEvent
     public static void populating(PopulateChunkEvent.Pre event) {
-        POPULATING.add(event.getWorld());
+        POPULATING.merge(event.getWorld(), 1, Integer::sum);
     }
 
     @SubscribeEvent
     public static void populated(PopulateChunkEvent.Post event) {
-        POPULATING.remove(event.getWorld());
+        POPULATING.computeIfPresent(event.getWorld(), (world, depth) -> depth > 1 ? depth - 1 : null);
     }
 
-    /** Animals spawned with a new chunk are sometimes babies (1.15's group spawns): 5% or 10% by kind. */
+    /** Animals spawned with a new chunk are sometimes babies (1.15's group spawns): 5% or 10% by kind; ocelots too, as {@link #naturalOcelot} has them in the regular cycle. */
     @SubscribeEvent
     public static void joined(EntityJoinWorldEvent event) {
-        if (!on() || !ModConfig.tweaks.babyAnimals || event.getWorld().isRemote || !POPULATING.contains(event.getWorld())) {
+        if (!on() || !ModConfig.tweaks.babyAnimals || event.getWorld().isRemote || !isPopulating(event.getWorld())) {
             return;
         }
         if (!(event.getEntity() instanceof EntityAgeable)) {
@@ -318,11 +329,50 @@ public final class Tweaks {
         }
     }
 
-    static float babyChance(Entity animal) {
+    /**
+     * Ocelots as minecraft.wiki describes current Java: groups of 1 to 3 where a biome lists them (1.12.2's jungle
+     * says 1 to 1), and 5% babies (1.15-pre4 put ocelots with the other baby animals). Run in post-init so biome mods
+     * have added their spawns. 1.12.2's regular spawn cycle sizes its packs itself; the counts matter to anything
+     * that reads them, such as chunk generation.
+     */
+    public static void postInit() {
+        if (!on() || !ModConfig.tweaks.babyAnimals) {
+            return;
+        }
+        for (Biome biome : ForgeRegistries.BIOMES) {
+            for (EnumCreatureType type : EnumCreatureType.values()) {
+                for (Biome.SpawnListEntry entry : biome.getSpawnableList(type)) {
+                    if (entry.entityClass == EntityOcelot.class && entry.minGroupCount == 1 && entry.maxGroupCount == 1) {
+                        entry.maxGroupCount = 3;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The regular spawn cycle (not chunk generation, which {@link #joined} covers, and not spawners): an ocelot is a
+     * baby 5% of the time. Forge's special-spawn event comes before {@code onInitialSpawn}, which keeps the age.
+     */
+    @SubscribeEvent
+    public static void naturalOcelot(LivingSpawnEvent.SpecialSpawn event) {
+        World world = event.getWorld();
+        if (!on() || !ModConfig.tweaks.babyAnimals || world.isRemote || event.getSpawner() != null || isPopulating(world)
+                || !(event.getEntity() instanceof EntityOcelot)) {
+            return;
+        }
+        EntityOcelot ocelot = (EntityOcelot) event.getEntity();
+        if (!ocelot.isChild() && world.rand.nextFloat() < babyChance(ocelot)) {
+            ocelot.setGrowingAge(-24000);
+        }
+    }
+
+    public static float babyChance(Entity animal) {
         if (animal instanceof EntityWolf || animal instanceof AbstractHorse || animal instanceof EntityLlama) {
             return 0.10F;
         }
-        if (animal instanceof EntityCow || animal instanceof EntitySheep || animal instanceof EntityPig || animal instanceof EntityChicken) {
+        if (animal instanceof EntityCow || animal instanceof EntitySheep || animal instanceof EntityPig || animal instanceof EntityChicken
+                || animal instanceof EntityOcelot) {
             return 0.05F;
         }
         ResourceLocation id = EntityList.getKey(animal);

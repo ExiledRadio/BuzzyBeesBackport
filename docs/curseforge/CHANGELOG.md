@@ -3,6 +3,8 @@
 *   **Honey bottles can be drunk on a full hunger bar**, as in 1.15, so they cure Poison any time.
 *   **Mobs avoid walking over honey blocks** when they find a path, as in 1.15: a step on honey costs them as much as one beside fire.
 *   **Magma blocks hurt guardians, elder guardians, squid, silverfish, endermites and bats**, as in 1.15. Fire Resistance and Frost Walker still protect.
+*   **Ocelots**: 5% of naturally spawned ocelots are kittens, as in 1.15, and jungles list ocelots in groups of 1 to 3, as current Java does.
+*   **Fixed**: when one chunk's generation set off a neighbor's, the rest of the first chunk's animals missed the baby chance.
 *   **Village & Pillage's scaffolding burns for 2 items** in a furnace (400 ticks), as in 1.15. Bamboo still burns for a quarter.
 
 # 1.1.4

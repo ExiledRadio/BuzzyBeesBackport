@@ -72,6 +72,7 @@ public final class BuzzyBeesBackport {
 
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
+        com.exiledradio.buzzybeesbackport.tweaks.Tweaks.postInit();
     }
 
     @Mod.EventHandler
