@@ -21,6 +21,7 @@ import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityPiston;
+import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
@@ -117,6 +118,17 @@ public final class HoneySelfTest implements SelfTest {
         ItemStack after = HoneyContent.honeyBottle.onItemUseFinish(two, c.world, player);
         c.eq(1, after.getCount(), "one of two bottles drunk");
         c.ok(player.inventory.hasItemStack(new ItemStack(Items.GLASS_BOTTLE)), "the empty bottle goes to the inventory");
+        // 19w34a: drinkable on a full hunger bar, unlike other food.
+        player.getFoodStats().setFoodLevel(20);
+        c.ok(!player.canEat(false), "the player is full");
+        player.setHeldItem(EnumHand.MAIN_HAND, new ItemStack(HoneyContent.honeyBottle));
+        c.eq(EnumActionResult.SUCCESS, HoneyContent.honeyBottle.onItemRightClick(c.world, player, EnumHand.MAIN_HAND).getType(),
+                "honey can be drunk on a full hunger bar");
+        c.ok(player.isHandActive(), "a full player starts drinking honey");
+        player.resetActiveHand();
+        player.setHeldItem(EnumHand.MAIN_HAND, new ItemStack(Items.BREAD));
+        c.eq(EnumActionResult.FAIL, Items.BREAD.onItemRightClick(c.world, player, EnumHand.MAIN_HAND).getType(), "bread still can't be eaten full");
+        player.setHeldItem(EnumHand.MAIN_HAND, ItemStack.EMPTY);
     }
 
     private EntityPig pig(Check c, double x, double y, double z) {

@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 /**
  * The honey bottle: 6 hunger, 0.1 saturation modifier (1.2 saturation), drunk in 40 ticks, stacks to 16,
- * cures Poison and leaves a glass bottle - in the grid too, so a honey block's recipe hands the bottles back.
+ * can be drunk on a full hunger bar (19w34a), cures Poison and leaves a glass bottle - in the grid too, so a honey block's recipe hands the bottles back.
  *
  * <p>The drinking sound is vanilla's generic one for every drink in 1.12.2; {@link HoneyEvents} swaps it
  * for 1.15's honey sound.
@@ -20,6 +20,7 @@ public class ItemHoneyBottle extends ItemFood {
 
     public ItemHoneyBottle() {
         super(6, 0.1F, false);
+        setAlwaysEdible();
         setMaxStackSize(16);
         setContainerItem(Items.GLASS_BOTTLE);
     }

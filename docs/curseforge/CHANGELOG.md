@@ -1,3 +1,8 @@
+# 1.1.5
+
+*   **Honey bottles can be drunk on a full hunger bar**, as in 1.15, so they cure Poison any time.
+*   **Village & Pillage's scaffolding burns for 2 items** in a furnace (400 ticks), as in 1.15. Bamboo still burns for a quarter.
+
 # 1.1.4
 
 *   **Faster world generation with Dynamic Trees**: finding the trunks for bee nests no longer looks up every block's name.

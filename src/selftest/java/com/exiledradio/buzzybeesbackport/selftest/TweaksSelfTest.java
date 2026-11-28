@@ -22,6 +22,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.init.PotionTypes;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionUtils;
@@ -31,15 +32,18 @@ import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameType;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import java.util.Map;
 import java.util.Random;
@@ -70,11 +74,34 @@ public final class TweaksSelfTest implements SelfTest {
         dispensers(c);
     }
 
+    /** 1.15-pre1: V&P's scaffolding burns for 400 ticks; a stand-in carries its name when V&P isn't here. */
+    private void scaffoldingFuel(Check c) {
+        Item scaffolding = ForgeRegistries.ITEMS.getValue(new ResourceLocation("villagerbackport", "scaffolding"));
+        if (scaffolding != null) {
+            c.eq(400, TileEntityFurnace.getItemBurnTime(new ItemStack(scaffolding)), "V&P's scaffolding burns for 2 items");
+        }
+        Item standIn = new Item().setRegistryName(new ResourceLocation("villagerbackport", "scaffolding"));
+        FurnaceFuelBurnTimeEvent low = new FurnaceFuelBurnTimeEvent(new ItemStack(standIn), 50);
+        low.setBurnTime(50);
+        MinecraftForge.EVENT_BUS.post(low);
+        c.eq(400, low.getBurnTime(), "scaffolding's 1.14 burn time of 50 is raised to 400");
+        FurnaceFuelBurnTimeEvent high = new FurnaceFuelBurnTimeEvent(new ItemStack(standIn), 1600);
+        high.setBurnTime(1600);
+        MinecraftForge.EVENT_BUS.post(high);
+        c.eq(1600, high.getBurnTime(), "a pack's longer scaffolding burn time is kept");
+        Item other = new Item().setRegistryName(new ResourceLocation("villagerbackport", "bamboo"));
+        FurnaceFuelBurnTimeEvent bamboo = new FurnaceFuelBurnTimeEvent(new ItemStack(other), 50);
+        bamboo.setBurnTime(50);
+        MinecraftForge.EVENT_BUS.post(bamboo);
+        c.eq(50, bamboo.getBurnTime(), "bamboo keeps 50");
+    }
+
     private void blocksAndItems(Check c) {
         c.eq(3.0F, Blocks.END_BRICKS.getDefaultState().getBlockHardness(c.world, BlockPos.ORIGIN), "end stone bricks hardness 3");
         c.ok(Math.abs(Blocks.END_BRICKS.getExplosionResistance(null) - 9.0F) < 1e-4, "end stone bricks blast resistance 9: " + Blocks.END_BRICKS.getExplosionResistance(null));
         c.eq(1200, TileEntityFurnace.getItemBurnTime(new ItemStack(Items.BOAT)), "a boat burns for 6 items");
         c.eq(1200, TileEntityFurnace.getItemBurnTime(new ItemStack(Items.BIRCH_BOAT)), "any wooden boat");
+        scaffoldingFuel(c);
         // Large ferns: about 1 in 8 drops wheat seeds.
         IBlockState fern = Blocks.DOUBLE_PLANT.getDefaultState().withProperty(BlockDoublePlant.VARIANT, BlockDoublePlant.EnumPlantType.FERN)
                 .withProperty(BlockDoublePlant.HALF, BlockDoublePlant.EnumBlockHalf.LOWER);

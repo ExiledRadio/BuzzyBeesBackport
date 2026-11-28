@@ -28,7 +28,7 @@ Village & Pillage Backport (`villagerbackport`) owns these, and 1.15 changed som
 | Campfire | Shovel puts it out; its smoke calms bees | Shovel: already in V&P. Calming: here, **Rule 2**: V&P's lit campfire within 5 blocks below a hive, read by registry name and its `lit` property when `villagerbackport` is installed; without it, vanilla fire directly under the hive (1.15's other calming rule). Fire charges from dispensers lighting a campfire: here (X), only if V&P lacks it |
 | Bell | Rings when powered by redstone | Here (X), **Rule 2**: V&P's bell has no redstone handling; we ring it through its public ring method by reflection on a rising edge |
 | Composter | Crafted from slabs | Already in V&P (`slabWood`) |
-| Scaffolding | Burns for 2 items | V&P's; checked in X, raised by Forge's fuel event only if V&P left it lower |
+| Scaffolding | Burns for 2 items | V&P's; checked in X, raised to 400 by Forge's fuel event only if V&P left it lower (`tweaks/Tweaks.java`, 1.1.5) |
 | Stripped wood | Crafted from stripped logs | V&P's (and UA's copies); checked in X |
 | Sweet berry bush | Grows in giant tree taigas; bees grow it | Generation: V&P (already current Java). Bee growth: here, by name and its `age` property |
 | Foxes | Spawn in all taigas | V&P (already current Java) |

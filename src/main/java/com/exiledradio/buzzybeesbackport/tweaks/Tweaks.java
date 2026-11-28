@@ -42,6 +42,7 @@ import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
@@ -110,6 +111,22 @@ public final class Tweaks {
             event.setBurnTime(1200);
         }
     }
+
+    /**
+     * Village &amp; Pillage's scaffolding burns for 50 ticks, as in 1.14; 1.15-pre1 made it 400, two items. Runs
+     * after V&amp;P's own fuel handler (setting a burn time cancels the event, hence receiveCanceled), and only
+     * raises it, so a pack that made it burn longer keeps that.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW, receiveCanceled = true)
+    public static void scaffoldingFuel(FurnaceFuelBurnTimeEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (on() && !stack.isEmpty() && SCAFFOLDING.equals(stack.getItem().getRegistryName())
+                && event.getBurnTime() < 400) {
+            event.setBurnTime(400);
+        }
+    }
+
+    static final ResourceLocation SCAFFOLDING = new ResourceLocation("villagerbackport", "scaffolding");
 
     /** Wet sponge in the Nether: dry at once, with a hiss and a puff (1.15's {@code WetSpongeBlock}). */
     @SubscribeEvent

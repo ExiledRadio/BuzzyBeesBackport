@@ -4,7 +4,7 @@ Package `honey`. Config `honey` (`enabled`). Built in the first session.
 
 ## Changelog section
 
-*   **Honey bottle**: drink it for 6 hunger; it cures Poison and gives the bottle back. Stacks to 16. One
+*   **Honey bottle**: drink it for 6 hunger, even on a full hunger bar; it cures Poison and gives the bottle back. Stacks to 16. One
     makes 3 sugar.
 *   **Honeycomb**: four make a **honeycomb block**.
 *   **Honey block**: four honey bottles (you keep the bottles), and back into four bottles with four glass
