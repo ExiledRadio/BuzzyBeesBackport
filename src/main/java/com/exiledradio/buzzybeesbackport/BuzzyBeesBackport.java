@@ -76,6 +76,11 @@ public final class BuzzyBeesBackport {
     }
 
     @Mod.EventHandler
+    public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+        com.exiledradio.buzzybeesbackport.tweaks.Tweaks.loadComplete();
+    }
+
+    @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.init.Items;
 import net.minecraft.init.PotionTypes;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.tileentity.TileEntityDispenser;
@@ -27,7 +28,8 @@ import net.minecraft.world.World;
  * <ul>
  *   <li>a glass bottle facing water fills with water (after the bee stream's hive check);</li>
  *   <li>an armor stand is placed in front, facing away from the dispenser;</li>
- *   <li>a fire charge lights an unlit campfire in front (Village &amp; Pillage's, by name and {@code lit}).</li>
+ *   <li>a fire charge lights an unlit campfire in front (Village &amp; Pillage's, by name and {@code lit});</li>
+ *   <li>a water or lava bucket facing an end portal block throws the bucket out instead of washing the portal away.</li>
  * </ul>
  */
 final class DispenserTweaks {
@@ -104,6 +106,28 @@ final class DispenserTweaks {
             }
         });
     }
+
+    /**
+     * 19w35a: a water or lava bucket facing an end portal block can't wash it away; the dispenser throws the bucket
+     * out instead, as 1.15's when the liquid can't be placed. Registered once loading is complete: mods such as
+     * Fluidlogged API replace the buckets' behaviors in their own init, and this wraps whatever is there last.
+     */
+    static void registerBuckets() {
+        for (Item bucket : new Item[] {Items.WATER_BUCKET, Items.LAVA_BUCKET}) {
+            final IBehaviorDispenseItem before = BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(bucket);
+            BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(bucket, new IBehaviorDispenseItem() {
+                @Override
+                public ItemStack dispense(IBlockSource source, ItemStack stack) {
+                    if (BugFixes.keepsFluidOut(source.getWorld(), front(source))) {
+                        return THROW.dispense(source, stack);
+                    }
+                    return before.dispense(source, stack);
+                }
+            });
+        }
+    }
+
+    private static final BehaviorDefaultDispenseItem THROW = new BehaviorDefaultDispenseItem();
 
     private static boolean hive(World world, BlockPos pos) {
         ResourceLocation id = world.getBlockState(pos).getBlock().getRegistryName();

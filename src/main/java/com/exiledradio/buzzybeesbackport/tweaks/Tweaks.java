@@ -335,6 +335,13 @@ public final class Tweaks {
      * have added their spawns. 1.12.2's regular spawn cycle sizes its packs itself; the counts matter to anything
      * that reads them, such as chunk generation.
      */
+    /** After every mod's post-init. */
+    public static void loadComplete() {
+        if (on() && ModConfig.tweaks.dispensers) {
+            DispenserTweaks.registerBuckets();
+        }
+    }
+
     public static void postInit() {
         if (!on() || !ModConfig.tweaks.babyAnimals) {
             return;

@@ -56,6 +56,7 @@ public final class SelfTestRunner {
             new FamilySelfTest(),
             new LookFeelSelfTest(),
             new FlatSelfTest(),
+            new FixesSelfTest(),
     };
 
     private final List<String> wanted;

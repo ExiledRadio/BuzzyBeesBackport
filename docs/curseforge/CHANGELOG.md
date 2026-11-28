@@ -7,6 +7,10 @@
 *   **Fixed**: when one chunk's generation set off a neighbor's, the rest of the first chunk's animals missed the baby chance.
 *   **Items thrown out of the Creative inventory last 5 minutes**, like any other dropped item, as in 1.15 (they lasted 1).
 *   **Bed reach is measured from the middle of the bed**, as in 1.15.2: within 3 blocks of either half, and the monster check is centered the same way.
+*   **Storage-block recipes unlock from one item**, as in 1.15: one iron ingot, wheat or diamond teaches you its block (it took 9).
+*   **Curse of Vanishing items in a horse's, donkey's, mule's or llama's inventory vanish when it dies**, as in 1.15.
+*   **Ender pearls wait for a thrower who logs out**: back before it lands, you're teleported, as in 1.15. The pearl used to vanish.
+*   **Water and lava buckets can't wash away end portal blocks**, from a dispenser or by hand, as in 1.15. A dispenser throws the bucket out instead.
 *   **Village & Pillage's scaffolding burns for 2 items** in a furnace (400 ticks), as in 1.15. Bamboo still burns for a quarter.
 
 # 1.1.4

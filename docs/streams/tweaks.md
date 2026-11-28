@@ -49,6 +49,13 @@ blocks, items, entities or packets. The second pass added four bytecode patches,
 *   **Beds**: 1.15's `trySleep` sets the respawn point (with the message, if it changed) after the distance
     check and before the time-of-day and monster checks; done on Forge's sleep event. Since 1.1.5 reach and the
     monster box are measured from the middle of the bed, as 1.15.2 (patch P10, docs/PATCHES.md).
+*   **Fixes from 1.15 (1.1.5, `tweaks/BugFixes.java`)**: Curse of Vanishing items in a horse's, donkey's, mule's
+    or llama's inventory vanish when it dies (19w37a); an ender pearl whose thrower logs out is handed back to
+    their name, so it no longer dies with the old player object and teleports them if they're back before it lands
+    (19w38a); water and lava buckets can't wash an end portal block away, from a player or a dispenser (19w35a,
+    the dispenser half wrapped at load-complete, after mods like Fluidlogged API replace the bucket behaviors).
+*   **Storage-block recipes unlock from one item** (19w46a, `AdvancementTweaks.recipeUnlocks`): every
+    `minecraft:recipes/` criterion asking for at least 9 of an item asks for any number, changed in place.
 *   **Items thrown out of the Creative inventory** last 5 minutes (19w44a): 1.12.2 ages them to one minute left
     after they join the world; `PlayerTweaks.creativeThrown` puts the age back at the end of that tick.
 *   **Game rules** are added to each world when it loads, with 1.15's defaults. `doImmediateRespawn`: the

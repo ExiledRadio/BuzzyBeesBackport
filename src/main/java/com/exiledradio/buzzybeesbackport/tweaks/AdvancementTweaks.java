@@ -9,6 +9,9 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.ICriterionInstance;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -61,7 +64,61 @@ public final class AdvancementTweaks {
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
         if (server != null) {
             check(server);
+            recipeUnlocks(server);
         }
+    }
+
+    // ---- storage-block recipes unlock from one item (19w46a) ----
+
+    public static final ResourceLocation IRON_BLOCK_RECIPE = new ResourceLocation("minecraft", "recipes/building_blocks/iron_block");
+    private static final Field ITEMS = ReflectionHelper.findField(InventoryChangeTrigger.Instance.class, "items", "field_192269_d");
+    private static final Field COUNT = ReflectionHelper.findField(ItemPredicate.class, "count", "field_192498_d");
+    private static final Field MIN = ReflectionHelper.findField(MinMaxBounds.class, "min", "field_192517_b");
+    /** The iron block's recipe advancement last changed: a new object means the manager loaded again. */
+    private static Advancement ironBlock;
+    private static boolean recipesFailed;
+
+    /**
+     * 1.12.2 unlocks a storage block's recipe (iron, gold, hay, slime, bone...) on holding a stack of 9 of its item;
+     * 1.15 (19w46a) on holding one. Every {@code minecraft:recipes/} advancement's inventory criterion that asks for
+     * at least 9 of an item is changed in place to ask for any count, so its listeners need nothing new. Returns
+     * how many were changed (for the self-test).
+     */
+    public static int recipeUnlocks(MinecraftServer server) {
+        if (!Tweaks.on() || recipesFailed || server.worlds.length == 0 || server.worlds[0] == null) {
+            return 0;
+        }
+        Advancement iron = server.getAdvancementManager().getAdvancement(IRON_BLOCK_RECIPE);
+        if (iron == null || iron == ironBlock) {
+            return 0;
+        }
+        int changed = 0;
+        try {
+            for (Advancement advancement : server.getAdvancementManager().getAdvancements()) {
+                ResourceLocation id = advancement.getId();
+                if (!"minecraft".equals(id.getNamespace()) || !id.getPath().startsWith("recipes/")) {
+                    continue;
+                }
+                for (Criterion criterion : advancement.getCriteria().values()) {
+                    if (!(criterion.getCriterionInstance() instanceof InventoryChangeTrigger.Instance)) {
+                        continue;
+                    }
+                    for (ItemPredicate item : (ItemPredicate[]) ITEMS.get(criterion.getCriterionInstance())) {
+                        Float min = (Float) MIN.get(COUNT.get(item));
+                        if (min != null && min == 9.0F) {
+                            COUNT.set(item, MinMaxBounds.UNBOUNDED);
+                            changed++;
+                        }
+                    }
+                }
+            }
+        } catch (RuntimeException | IllegalAccessException e) {
+            recipesFailed = true;
+            BuzzyBeesBackport.LOGGER.warn("Could not make storage-block recipes unlock from one item; they keep 1.12.2's 9.", e);
+            return 0;
+        }
+        ironBlock = iron;
+        return changed;
     }
 
     /** Changes the loaded advancements if they are new; public for the self-test. */
