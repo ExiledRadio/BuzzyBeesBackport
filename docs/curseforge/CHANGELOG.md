@@ -5,6 +5,8 @@
 *   **Magma blocks hurt guardians, elder guardians, squid, silverfish, endermites and bats**, as in 1.15. Fire Resistance and Frost Walker still protect.
 *   **Ocelots**: 5% of naturally spawned ocelots are kittens, as in 1.15, and jungles list ocelots in groups of 1 to 3, as current Java does.
 *   **Fixed**: when one chunk's generation set off a neighbor's, the rest of the first chunk's animals missed the baby chance.
+*   **Items thrown out of the Creative inventory last 5 minutes**, like any other dropped item, as in 1.15 (they lasted 1).
+*   **Bed reach is measured from the middle of the bed**, as in 1.15.2: within 3 blocks of either half, and the monster check is centered the same way.
 *   **Village & Pillage's scaffolding burns for 2 items** in a furnace (400 ticks), as in 1.15. Bamboo still burns for a quarter.
 
 # 1.1.4

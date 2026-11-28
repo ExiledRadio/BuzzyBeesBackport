@@ -1,0 +1,59 @@
+package com.exiledradio.buzzybeesbackport.asm;
+
+import net.minecraft.launchwrapper.IClassTransformer;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+import java.util.List;
+
+/**
+ * Patch P10 (docs/PATCHES.md): bed reach and the monster check measure from the middle of the bed, as 1.15.2.
+ *
+ * <p>{@code EntityPlayer.trySleep} measures both from the bed block's corner. Its one {@code bedInRange(pos, facing)}
+ * call becomes {@code tweaks.PlayerTweaks.bedInRange(this, pos, facing)}, and its one
+ * {@code world.getEntitiesWithinAABB(Class, box, predicate)} call (the monsters) becomes
+ * {@code tweaks.PlayerTweaks.monstersNearBed(world, Class, box, predicate)}. Same arguments, same stack; both answer
+ * as 1.12.2 with the tweaks stream off.
+ */
+public final class BedReachTransformer implements IClassTransformer {
+
+    private static final String TARGET = "net.minecraft.entity.player.EntityPlayer";
+    private static final String HOOKS = "com/exiledradio/buzzybeesbackport/tweaks/PlayerTweaks";
+    private static final String RANGE_DESC = "(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)Z";
+    private static final String NEAR_DESC = "(Ljava/lang/Class;Lnet/minecraft/util/math/AxisAlignedBB;Lcom/google/common/base/Predicate;)Ljava/util/List;";
+
+    /** Set once the class has been patched; the self-test reads it. */
+    public static volatile boolean applied;
+
+    @Override
+    public byte[] transform(String name, String transformedName, byte[] basicClass) {
+        if (!TARGET.equals(transformedName) || basicClass == null) {
+            return basicClass;
+        }
+        ClassNode node = Asm.read(basicClass);
+        MethodNode sleep = Asm.method(node, "trySleep", "func_180469_a",
+                "(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/entity/player/EntityPlayer$SleepResult;");
+        if (sleep == null) {
+            Asm.LOG.warn("P10 bed reach: trySleep not found; patch skipped.");
+            return basicClass;
+        }
+        List<AbstractInsnNode> range = Asm.calls(sleep, "bedInRange", "func_190774_a", RANGE_DESC);
+        List<AbstractInsnNode> near = Asm.calls(sleep, "getEntitiesWithinAABB", "func_175647_a", NEAR_DESC);
+        if (range.size() != 1 || near.size() != 1 || range.get(0).getOpcode() != Opcodes.INVOKESPECIAL
+                || near.get(0).getOpcode() != Opcodes.INVOKEVIRTUAL) {
+            Asm.LOG.warn("P10 bed reach: unexpected shape ({} bedInRange, {} getEntitiesWithinAABB calls); patch skipped.",
+                    range.size(), near.size());
+            return basicClass;
+        }
+        sleep.instructions.set(range.get(0), new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "bedInRange",
+                "(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)Z", false));
+        sleep.instructions.set(near.get(0), new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "monstersNearBed",
+                "(Lnet/minecraft/world/World;Ljava/lang/Class;Lnet/minecraft/util/math/AxisAlignedBB;Lcom/google/common/base/Predicate;)Ljava/util/List;", false));
+        applied = true;
+        Asm.LOG.info("P10 bed reach: patched {}.", TARGET);
+        return Asm.write(node);
+    }
+}

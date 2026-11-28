@@ -6,6 +6,8 @@ import com.exiledradio.buzzybeesbackport.ModConfig;
 import net.minecraft.block.BlockCake;
 import net.minecraft.block.BlockHorizontal;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemFood;
@@ -16,10 +18,12 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingSpawnEvent;
@@ -31,10 +35,15 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
+
+import com.google.common.base.Predicate;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 /**
  * 1.15's player-side changes: beds setting the respawn point when used, eating in Creative, and the five
@@ -77,9 +86,31 @@ public final class PlayerTweaks {
         setSpawn(player, bed);
     }
 
+    /** Within 3 blocks across and 2 up or down of a bed block, from its middle when on (1.15.2), else its corner. */
     private static boolean inReach(EntityPlayer player, BlockPos pos) {
-        return Math.abs(player.posX - pos.getX()) <= 3.0D && Math.abs(player.posY - pos.getY()) <= 2.0D
-                && Math.abs(player.posZ - pos.getZ()) <= 3.0D;
+        double middle = Tweaks.on() ? 0.5D : 0.0D;
+        return Math.abs(player.posX - (pos.getX() + middle)) <= 3.0D && Math.abs(player.posY - pos.getY()) <= 2.0D
+                && Math.abs(player.posZ - (pos.getZ() + middle)) <= 3.0D;
+    }
+
+    // ---- bed reach from the middle of the bed (P10) ----
+
+    /**
+     * Replaces {@code EntityPlayer.bedInRange} in {@code trySleep}: either half of the bed, measured from the middle of
+     * the block, as 1.15.2's {@code ServerPlayerEntity}; 1.12.2 measures from the block's corner.
+     */
+    public static boolean bedInRange(EntityPlayer player, BlockPos bed, @Nullable EnumFacing facing) {
+        return inReach(player, bed) || facing != null && inReach(player, bed.offset(facing.getOpposite()));
+    }
+
+    /**
+     * Replaces {@code trySleep}'s monster search: 1.12.2 builds the box 8 across and 5 up from the bed block's corner;
+     * 1.15.2 from its middle, so the box moves half a block on x and z.
+     */
+    public static <T extends Entity> List<T> monstersNearBed(World world, Class<? extends T> type, AxisAlignedBB box,
+            @Nullable Predicate<? super T> filter) {
+        AxisAlignedBB around = Tweaks.on() ? box.offset(0.5D, 0.0D, 0.5D) : box;
+        return world.getEntitiesWithinAABB(type, around, filter);
     }
 
     /** Sets the bed as the respawn point; "Respawn point set" only when it changed. */
@@ -90,6 +121,63 @@ public final class PlayerTweaks {
         }
         player.setSpawnPoint(bed, false);
         player.sendMessage(new TextComponentTranslation("block.buzzybeesbackport.set_spawn"));
+    }
+
+    // ---- items thrown out of the Creative inventory ----
+
+    /**
+     * New items (age 0) that joined a world this tick: the ones 1.12.2 may then age to despawn in a minute. Forge's
+     * toss path drops them without a thrower, so nothing else marks them; the list is emptied every tick.
+     */
+    private static final List<EntityItem> THROWN = new ArrayList<EntityItem>();
+
+    /** 1.12.2's {@code setAgeToCreativeDespawnTime}: 6000 - 1200, one minute left. */
+    static final int CREATIVE_AGE = 4800;
+
+    @SubscribeEvent
+    public static void itemJoined(EntityJoinWorldEvent event) {
+        if (!event.getWorld().isRemote && event.getEntity() instanceof EntityItem && Tweaks.on()
+                && age((EntityItem) event.getEntity()) == 0) {
+            THROWN.add((EntityItem) event.getEntity());
+        }
+    }
+
+    /**
+     * 19w44a: items thrown out of the Creative inventory last 5 minutes, as any other. 1.12.2's
+     * {@code processCreativeInventoryAction} drops the item and then ages it to 4800 of 6000 ticks; that comes after
+     * the item joins the world, so this puts the age back at the end of the same tick.
+     */
+    @SubscribeEvent
+    public static void creativeThrown(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || THROWN.isEmpty()) {
+            return;
+        }
+        for (EntityItem item : THROWN) {
+            resetCreativeAge(item);
+        }
+        THROWN.clear();
+    }
+
+    /**
+     * Only a new item (age 0 when it joined) that was then aged to 4800 in the same tick is put back; in vanilla only
+     * {@code setAgeToCreativeDespawnTime} does that, and only the Creative drop calls it.
+     */
+    static void resetCreativeAge(EntityItem item) {
+        if (age(item) == CREATIVE_AGE) {
+            try {
+                ReflectionHelper.setPrivateValue(EntityItem.class, item, 0, "age", "field_70292_b");
+            } catch (RuntimeException e) {
+                BuzzyBeesBackport.LOGGER.debug("Could not reset a thrown item's age.", e);
+            }
+        }
+    }
+
+    static int age(EntityItem item) {
+        try {
+            return ReflectionHelper.<Integer, EntityItem>getPrivateValue(EntityItem.class, item, "age", "field_70292_b");
+        } catch (RuntimeException e) {
+            return -1;
+        }
     }
 
     // ---- eating in Creative ----

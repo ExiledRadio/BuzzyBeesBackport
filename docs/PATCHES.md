@@ -195,3 +195,21 @@ not find the exact shape it expects changes nothing and logs a warning; it never
     becomes `killsFarmland(state)`: solid, unless it is a moving piston block and the switch is on.
 *   **Tested**: applied; farmland stays under a moving block (dirt switched off) and under hay a real piston is
     pushing over it; farmland under stone still turns to dirt.
+
+## P10. Bed reach from the middle of the bed
+
+*   **Class**: `net.minecraft.entity.player.EntityPlayer`. **Transformer**: `asm/BedReachTransformer`. **Hooks**:
+    `PlayerTweaks.bedInRange`, `PlayerTweaks.monstersNearBed`. **Switch**: the tweaks stream. **Since**: 1.1.5.
+*   **Vanilla 1.15.2** (1.15.2-pre1): a bed is in reach within 3 blocks across and 2 up or down of the middle of
+    either half, and the monster check's 16 x 10 x 16 box is centered on the middle of the bed block. 1.12.2's
+    `trySleep` measures both from the block's corner, so reach is half a block long on one side and short on the
+    other.
+*   **Why a patch**: Forge's `PlayerSleepInBedEvent` can refuse a sleep, but it can't let one through that
+    1.12.2's own range or monster check then refuses.
+*   **What changes**: in `trySleep`, the one `bedInRange(pos, facing)` call becomes
+    `PlayerTweaks.bedInRange(this, pos, facing)`, and the one `world.getEntitiesWithinAABB(Class, box, predicate)`
+    call becomes `PlayerTweaks.monstersNearBed(world, Class, box, predicate)`, which shifts the box by half a
+    block on x and z. Same arguments, same stack, no jumps. With the tweaks stream off both answer as 1.12.2.
+    The bed-spawn tweak's own reach check uses the same rule.
+*   **Tested**: applied; 2.8 west of the corner is too far away and 3.3 east is in reach (the player sleeps);
+    a zombie 8.4 east of the corner, outside 1.12.2's box, makes the bed not safe.

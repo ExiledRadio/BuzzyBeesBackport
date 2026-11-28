@@ -47,8 +47,10 @@ blocks, items, entities or packets. The second pass added four bytecode patches,
 *   **Rails**: Forge runs the rail's own `onBlockAdded` after the place event, and it picks north-south when
     nothing connects, so the player's facing is applied at the end of the tick.
 *   **Beds**: 1.15's `trySleep` sets the respawn point (with the message, if it changed) after the distance
-    check and before the time-of-day and monster checks; done on Forge's sleep event with 1.12.2's own reach
-    rule.
+    check and before the time-of-day and monster checks; done on Forge's sleep event. Since 1.1.5 reach and the
+    monster box are measured from the middle of the bed, as 1.15.2 (patch P10, docs/PATCHES.md).
+*   **Items thrown out of the Creative inventory** last 5 minutes (19w44a): 1.12.2 ages them to one minute left
+    after they join the world; `PlayerTweaks.creativeThrown` puts the age back at the end of that tick.
 *   **Game rules** are added to each world when it loads, with 1.15's defaults. `doImmediateRespawn`: the
     server respawns the player the tick after death, as if Respawn were pressed, and the client closes the
     death screen once alive. `doInsomnia` off denies Update Aquatic's phantoms where they go through Forge's

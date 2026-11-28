@@ -28,6 +28,7 @@ public final class BuzzyBeesCore implements IFMLLoadingPlugin {
                 ShoulderRidingTransformer.class.getName(),
                 HiddenEffectsTransformer.class.getName(),
                 WorldTweaksTransformer.class.getName(),
+                BedReachTransformer.class.getName(),
         };
     }
 

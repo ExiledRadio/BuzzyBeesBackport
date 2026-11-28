@@ -1,5 +1,6 @@
 package com.exiledradio.buzzybeesbackport.selftest;
 
+import com.exiledradio.buzzybeesbackport.asm.BedReachTransformer;
 import com.exiledradio.buzzybeesbackport.tweaks.PlayerTweaks;
 import com.exiledradio.buzzybeesbackport.tweaks.Tweaks;
 
@@ -15,6 +16,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.item.EntityArmorStand;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.monster.EntityEnderman;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.passive.EntityCow;
@@ -29,6 +32,9 @@ import net.minecraft.init.PotionTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.PacketBuffer;
+import net.minecraft.network.play.client.CPacketCreativeInventoryAction;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.tileentity.MobSpawnerBaseLogic;
 import net.minecraft.tileentity.TileEntityFurnace;
@@ -39,6 +45,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameType;
@@ -50,6 +57,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.world.BlockEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
@@ -79,6 +87,8 @@ public final class TweaksSelfTest implements SelfTest {
         placing(c);
         mobs(c);
         players(c);
+        creativeThrown(c);
+        bedReach(c);
         dispensers(c);
     }
 
@@ -362,6 +372,107 @@ public final class TweaksSelfTest implements SelfTest {
             c.world.getGameRules().setOrCreateGameRule(rule, "true");
         }
         c.world.removeEntity(player);
+    }
+
+    private static int age(EntityItem item) {
+        return ReflectionHelper.<Integer, EntityItem>getPrivateValue(EntityItem.class, item, "age", "field_70292_b");
+    }
+
+    private static void endTick() {
+        MinecraftForge.EVENT_BUS.post(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
+    }
+
+    /** 19w44a: an item thrown out of the Creative inventory lasts 5 minutes, not 1. */
+    private void creativeThrown(Check c) {
+        BlockPos base = c.area();
+        EntityPlayerMP player = player(c, c.world, "creativethrow", base.add(12, 1, 4));
+        player.setGameType(GameType.CREATIVE);
+        // The (slot, stack) constructor is client-only; read the packet from its bytes, as the server does.
+        CPacketCreativeInventoryAction drop = new CPacketCreativeInventoryAction();
+        PacketBuffer bytes = new PacketBuffer(Unpooled.buffer());
+        bytes.writeShort(-1);
+        bytes.writeItemStack(new ItemStack(Items.APPLE));
+        try {
+            drop.readPacketData(bytes);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        player.connection.processCreativeInventoryAction(drop);
+        EntityItem thrown = null;
+        for (EntityItem e : c.world.getEntitiesWithinAABB(EntityItem.class, player.getEntityBoundingBox().grow(3))) {
+            if (e.getItem().getItem() == Items.APPLE) {
+                thrown = e;
+            }
+        }
+        c.ok(thrown != null, "the Creative inventory throws the item");
+        if (thrown != null) {
+            c.eq(4800, age(thrown), "1.12.2 ages it to a minute left");
+            endTick();
+            c.eq(0, age(thrown), "by the end of the tick it has its full 5 minutes");
+            thrown.setDead();
+        }
+        // An item that was already 4800 when it joined (one loaded from a save) keeps its age.
+        EntityItem old = new EntityItem(c.world, player.posX, player.posY, player.posZ, new ItemStack(Items.CARROT));
+        ReflectionHelper.setPrivateValue(EntityItem.class, old, 4800, "age", "field_70292_b");
+        c.world.spawnEntity(old);
+        endTick();
+        c.eq(4800, age(old), "an older item keeps its age");
+        old.setDead();
+        EntityItem plain = new EntityItem(c.world, player.posX, player.posY, player.posZ, new ItemStack(Items.WHEAT));
+        c.world.spawnEntity(plain);
+        endTick();
+        c.eq(0, age(plain), "a plain new item is untouched");
+        plain.setDead();
+        c.world.removeEntity(player);
+    }
+
+    /** 1.15.2: bed reach and the monster check measure from the middle of the bed. */
+    private void bedReach(Check c) {
+        c.ok(BedReachTransformer.applied, "patch P10 applied to the player");
+        BlockPos base = c.area();
+        BlockPos foot = base.add(20, 1, 6);
+        IBlockState bed = Blocks.BED.getDefaultState().withProperty(BlockBed.FACING, EnumFacing.SOUTH);
+        c.world.setBlockState(foot, bed.withProperty(BlockBed.PART, BlockBed.EnumPartType.FOOT), 3);
+        c.world.setBlockState(foot.south(), bed.withProperty(BlockBed.PART, BlockBed.EnumPartType.HEAD), 3);
+        for (EntityMob mob : c.world.getEntitiesWithinAABB(EntityMob.class, new AxisAlignedBB(foot).grow(12))) {
+            mob.setDead();
+        }
+        EntityPlayerMP player = player(c, c.world, "bedreach", foot);
+        long time = c.world.getWorldTime();
+        c.world.setWorldTime(18000L);
+        c.world.calculateInitialSkylight();
+        try {
+            // 2.8 west of the corner: in reach in 1.12.2, 3.3 from the middle in 1.15.2.
+            player.setPosition(foot.getX() - 2.8, foot.getY(), foot.getZ() + 0.5);
+            c.ok(!PlayerTweaks.bedInRange(player, foot, EnumFacing.SOUTH), "2.8 west of the corner is out of reach");
+            c.eq(EntityPlayer.SleepResult.TOO_FAR_AWAY, player.trySleep(foot), "and the bed says too far away");
+            // 3.3 east of the corner: out of 1.12.2's reach, 2.8 from the middle.
+            player.setPosition(foot.getX() + 3.3, foot.getY(), foot.getZ() + 0.5);
+            c.ok(PlayerTweaks.bedInRange(player, foot, EnumFacing.SOUTH), "3.3 east of the corner is in reach");
+            c.eq(EntityPlayer.SleepResult.OK, player.trySleep(foot), "and the player sleeps");
+            if (player.isPlayerSleeping()) {
+                player.wakeUpPlayer(true, true, false);
+            }
+            // The monster box: 8.4 east of the corner is outside 1.12.2's box, inside 1.15.2's.
+            AxisAlignedBB corner = new AxisAlignedBB(foot.getX() - 8.0, foot.getY() - 5.0, foot.getZ() - 8.0,
+                    foot.getX() + 8.0, foot.getY() + 5.0, foot.getZ() + 8.0);
+            EntityZombie zombie = new EntityZombie(c.world);
+            zombie.setPosition(foot.getX() + 8.4, foot.getY(), foot.getZ() + 0.5);
+            zombie.setNoAI(true);
+            c.world.spawnEntity(zombie);
+            c.ok(c.world.getEntitiesWithinAABB(EntityMob.class, corner).isEmpty(), "1.12.2's box misses a zombie 8.4 east of the corner");
+            c.ok(!PlayerTweaks.monstersNearBed(c.world, EntityMob.class, corner, null).isEmpty(), "the centered box finds it");
+            player.setPosition(foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5);
+            c.eq(EntityPlayer.SleepResult.NOT_SAFE, player.trySleep(foot), "so the bed is not safe");
+            zombie.setDead();
+        } finally {
+            if (player.isPlayerSleeping()) {
+                player.wakeUpPlayer(true, true, false);
+            }
+            c.world.setWorldTime(time);
+            c.world.calculateInitialSkylight();
+            c.world.removeEntity(player);
+        }
     }
 
     private void dispensers(Check c) {
