@@ -31,7 +31,7 @@ import org.apache.logging.log4j.Logger;
         acceptedMinecraftVersions = "[1.12.2]",
         // Newer releases, read by Forge's update check and Backport Core's settings screen.
         updateJSON = "https://raw.githubusercontent.com/ExiledRadio/BackportCore/main/updates/buzzybeesbackport.json",
-        dependencies = "required-after:backportcore@[1.5.0,)"
+        dependencies = "required-after:backportcore@[1.5.1,)"
 )
 public final class BuzzyBeesBackport {
 
@@ -48,6 +48,9 @@ public final class BuzzyBeesBackport {
     public void preInit(FMLPreInitializationEvent event) {
         // 1.15's structure placement numbers, for Backport Core's table (seed parity with 1.15).
         com.exiledradio.buzzybeesbackport.worldgen.Placement115.register();
+        // Its campfire applies mods.backport.Campfire (Backport Core's docs/CRAFTTWEAKER.md).
+        com.exiledradio.backportcore.tweak.RecipeTweaks.register(com.exiledradio.backportcore.tweak.RecipeTweaks.CAMPFIRE,
+                MOD_ID, args -> com.exiledradio.buzzybeesbackport.campfire.CampfireRecipes.probe(args));
         NetworkHandler.init();
         com.exiledradio.buzzybeesbackport.lookfeel.LookAndFeel.preInit();
         com.exiledradio.buzzybeesbackport.common.Compat.preInit();
