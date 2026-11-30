@@ -1,3 +1,9 @@
+# 1.2.1
+
+*   **CraftTweaker**: the campfire takes `mods.backport.Campfire` changes (see Backport Core's guide).
+
+Needs Backport Core 1.5.1 or newer.
+
 # 1.2.0
 
 *   **Honey bottles can be drunk on a full hunger bar**, as in 1.15, so they cure Poison any time.
