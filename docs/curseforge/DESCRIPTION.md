@@ -12,17 +12,19 @@ All of 1.15 Buzzy Bees, on Minecraft 1.12.2. It needs Backport Core on the clien
 
 > 💬 [Join the Discord](https://discord.gg/kxQvMDJBTN) for bug reports and questions.
 
-![Bees around their beehives in a flower field](https://media.forgecdn.net/attachments/2180/907/bb-beehives-flower-field-jpg.jpg)
+![Beehives around a flower bed in a meadow](https://media.forgecdn.net/attachments/2315/465/bb-meadow-hero-jpg.jpg)
 
 ## Bees
 
 Bees fly between flowers and their nest, gather nectar and make honey. Pollinated bees grow the crops they fly over. They head home at night and when it rains.
 
+![Bees over crop rows on the way to their hives](https://media.forgecdn.net/attachments/2315/467/bb-bees-pollinating-crops-jpg.jpg)
+
 Bees are neutral. Hit one and its hive mates come after you too. A sting poisons you, and the bee dies a minute later.
 
 Any flower breeds them, and they follow you while you hold one.
 
-![Angry bees swarming a zombie](https://media.forgecdn.net/attachments/2180/906/bb-angry-bees-zombie-jpg.jpg)
+![Angry bees swarming a zombie under their nest](https://media.forgecdn.net/attachments/2315/466/bb-angry-bees-close-jpg.jpg)
 
 ## Nests and hives
 
@@ -37,6 +39,8 @@ Build beehives from planks and honeycomb. When a nest or hive is full, shears gi
 The honey bottle feeds you and cures poison. The honey block slows you down, lets you slide down its sides and breaks your fall. Pistons move it like slime, but honey and slime don't stick to each other.
 
 ![Honey and honeycomb blocks at sunset](https://media.forgecdn.net/attachments/2180/905/bb-honeycomb-hive-sunset-jpg.jpg)
+
+![A honey bottle in hand, a full hive over a campfire](https://media.forgecdn.net/attachments/2315/468/bb-honey-bottle-jpg.jpg)
 
 ## Iron golems
 
