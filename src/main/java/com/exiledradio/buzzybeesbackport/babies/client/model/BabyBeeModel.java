@@ -1,5 +1,12 @@
 package com.exiledradio.buzzybeesbackport.babies.client.model;
 
+import com.exiledradio.backportcore.client.model.BabyModel;
+import com.exiledradio.backportcore.client.model.CubeListBuilder;
+import com.exiledradio.backportcore.client.model.LayerDefinition;
+import com.exiledradio.backportcore.client.model.MeshDefinition;
+import com.exiledradio.backportcore.client.model.ModelPart;
+import com.exiledradio.backportcore.client.model.PartDefinition;
+import com.exiledradio.backportcore.client.model.PartPose;
 import com.exiledradio.buzzybeesbackport.bee.EntityBee;
 
 /** 26.3's {@code BabyBeeModel} with {@code BeeModel.setupAnim}. */

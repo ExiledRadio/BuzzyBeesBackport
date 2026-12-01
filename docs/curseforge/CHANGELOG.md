@@ -1,3 +1,9 @@
+# 1.3.0
+
+*   Baby mob models now use Backport Core's shared model code. Nothing changes in game.
+
+Needs Backport Core 1.6.0 or newer.
+
 # 1.2.1
 
 *   **CraftTweaker**: the campfire takes `mods.backport.Campfire` changes (see Backport Core's guide).
