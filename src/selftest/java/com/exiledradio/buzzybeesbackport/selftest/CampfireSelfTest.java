@@ -220,6 +220,13 @@ public final class CampfireSelfTest implements SelfTest {
         c.ok(c.world.getBlockState(pos.up()).getBlock() != Blocks.WATER && c.world.getBlockState(pos.up()).getBlock() != Blocks.FLOWING_WATER,
                 "and pours no water");
 
+        if (com.exiledradio.backportcore.waterlog.Waterlogging.isAvailable()) {
+            // It holds the bucket's water now, and nothing lights a campfire that holds water: drain it first.
+            ItemStack charge0 = new ItemStack(Items.FIRE_CHARGE, 1);
+            click(player, c.world, charge0, pos, EnumFacing.UP);
+            c.ok(!isLit(c, pos), "a fire charge cannot light it while it holds water");
+            com.exiledradio.backportcore.waterlog.Waterlogging.setWater(c.world, pos, false, 3);
+        }
         ItemStack charge = new ItemStack(Items.FIRE_CHARGE, 2);
         click(player, c.world, charge, pos, EnumFacing.UP);
         c.ok(isLit(c, pos), "a fire charge lights it");
