@@ -1,11 +1,12 @@
 package com.exiledradio.buzzybeesbackport.selftest;
 
 import com.exiledradio.buzzybeesbackport.api.BeeSmoke;
-import com.exiledradio.buzzybeesbackport.campfire.BlockCampfire;
-import com.exiledradio.buzzybeesbackport.campfire.CampfireContent;
-import com.exiledradio.buzzybeesbackport.campfire.CampfireRecipes;
-import com.exiledradio.buzzybeesbackport.campfire.PacketCampfireDowse;
-import com.exiledradio.buzzybeesbackport.campfire.TileEntityCampfire;
+import com.exiledradio.backportcore.ownership.CopyRemapping;
+import com.exiledradio.backportcore.shared.campfire.BlockCampfire;
+import com.exiledradio.backportcore.shared.campfire.CampfireContent;
+import com.exiledradio.backportcore.shared.campfire.CampfireRecipes;
+import com.exiledradio.backportcore.shared.campfire.PacketCampfireDowse;
+import com.exiledradio.backportcore.shared.campfire.TileEntityCampfire;
 import com.exiledradio.buzzybeesbackport.common.Owners;
 import com.exiledradio.buzzybeesbackport.network.NetworkHandler;
 
@@ -58,6 +59,8 @@ import java.util.Set;
 /** Stream W: the copy of Village &amp; Pillage's campfire, registered when that mod is absent. */
 public final class CampfireSelfTest implements SelfTest {
 
+    /** Backport Core's since 1.5.1 (this mod's 1.2.1): one campfire, under one name, in every game. */
+    private static final ResourceLocation CORE = new ResourceLocation("backportcore", "campfire");
     private static final ResourceLocation OURS = new ResourceLocation("buzzybeesbackport", "campfire");
     private static final ResourceLocation OWNERS = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "campfire");
 
@@ -70,10 +73,6 @@ public final class CampfireSelfTest implements SelfTest {
 
     @Override
     public void run(Check c) {
-        if (Owners.present(Owners.VILLAGE_AND_PILLAGE)) {
-            ownerPresent(c);
-            return;
-        }
         if (!registration(c)) {
             return;
         }
@@ -120,24 +119,24 @@ public final class CampfireSelfTest implements SelfTest {
     // ------------------------------------------------------------------------------------------
 
     private boolean registration(Check c) {
-        c.ok(!Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE), "Village & Pillage is not installed");
-        c.ok(CampfireContent.enabled(), "so the copy is enabled");
+        c.ok(CampfireContent.active(), "Backport Core registers the campfire");
         this.campfire = CampfireContent.campfire;
         if (!c.ok(this.campfire != null, "the campfire is registered")) {
             return false;
         }
-        Block named = ForgeRegistries.BLOCKS.getValue(OURS);
-        c.ok(named == this.campfire, "under buzzybeesbackport:campfire");
-        c.ok(!ForgeRegistries.BLOCKS.containsKey(OWNERS), "nothing under the owner's name");
-        c.ok(Owners.block(Owners.VILLAGE_AND_PILLAGE, "campfire") == this.campfire, "lookups give ours");
+        Block named = ForgeRegistries.BLOCKS.getValue(CORE);
+        c.ok(named == this.campfire, "under backportcore:campfire");
+        c.ok(!ForgeRegistries.BLOCKS.containsKey(OURS) || ForgeRegistries.BLOCKS.getValue(OURS) == this.campfire,
+                "nothing under this mod's name");
         Item item = Item.getItemFromBlock(this.campfire);
-        c.eq(OURS, item.getRegistryName(), "its item");
-        c.eq("tile.buzzybeesbackport.campfire", this.campfire.getTranslationKey(), "translation key");
+        c.eq(CORE, item.getRegistryName(), "its item");
+        c.eq("tile.backportcore.campfire", this.campfire.getTranslationKey(), "translation key");
         c.ok(this.campfire.getCreativeTab() == net.minecraft.creativetab.CreativeTabs.DECORATIONS, "in vanilla's Decoration Blocks tab");
-        c.eq(OURS, TileEntity.getKey(TileEntityCampfire.class), "tile entity id");
+        c.eq(CORE, TileEntity.getKey(TileEntityCampfire.class), "tile entity id");
+        c.eq(OURS, TileEntity.getKey(CampfireContent.LegacyBuzzyBees.class), "this mod's old tile entity id still loads");
         c.ok(this.campfire.createTileEntity(c.world, this.campfire.getDefaultState()) instanceof TileEntityCampfire, "makes its tile entity");
         c.ok(CampfireContent.crackle != null
-                && ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("buzzybeesbackport", "block.campfire.crackle")) == CampfireContent.crackle,
+                && ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("backportcore", "block.campfire.crackle")) == CampfireContent.crackle,
                 "crackle sound registered");
         c.eq(2.0F, this.campfire.getDefaultState().getBlockHardness(c.world, BlockPos.ORIGIN), "hardness 2");
         c.eq("axe", this.campfire.getHarvestTool(this.campfire.getDefaultState()), "axe");
@@ -147,8 +146,7 @@ public final class CampfireSelfTest implements SelfTest {
                 new ItemStack(Blocks.LOG), new ItemStack(Blocks.LOG), new ItemStack(Blocks.LOG)), new ItemStack(this.campfire), "crafted from coal");
         Crafting.expect(c, Crafting.grid(3, 3, e, stick, e, stick, new ItemStack(Items.COAL, 1, 1), stick,
                 new ItemStack(Blocks.LOG, 1, 2), new ItemStack(Blocks.LOG2), new ItemStack(Blocks.LOG, 1, 1)), new ItemStack(this.campfire), "or charcoal, any logs");
-        // Packet 35 survives its own encoding, and sending with nobody to hear it is harmless.
-        c.ok(NetworkHandler.channel != null, "network channel");
+        // The dowse packet survives its own encoding.
         ByteBuf buf = Unpooled.buffer();
         new PacketCampfireDowse(new BlockPos(5, 70, -9), true).toBytes(buf);
         PacketCampfireDowse back = new PacketCampfireDowse();
@@ -210,6 +208,13 @@ public final class CampfireSelfTest implements SelfTest {
 
         ItemStack water = new ItemStack(Items.WATER_BUCKET);
         click(player, c.world, water, pos, EnumFacing.UP);
+        if (com.exiledradio.backportcore.waterlog.Waterlogging.isAvailable()) {
+            // With Fluidlogged API the bucket is the bucket's own, used from above as a player's client sends it: it
+            // waterlogs Backport Core's campfire, and the water puts it out.
+            player.setLocationAndAngles(pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 0.0F, 90.0F);
+            player.setHeldItem(EnumHand.MAIN_HAND, water);
+            player.setHeldItem(EnumHand.MAIN_HAND, water.getItem().onItemRightClick(c.world, player, EnumHand.MAIN_HAND).getResult());
+        }
         c.ok(!isLit(c, pos), "a water bucket puts it out");
         c.ok(player.getHeldItemMainhand().getItem() == Items.BUCKET, "leaving an empty bucket");
         c.ok(c.world.getBlockState(pos.up()).getBlock() != Blocks.WATER && c.world.getBlockState(pos.up()).getBlock() != Blocks.FLOWING_WATER,
@@ -386,22 +391,15 @@ public final class CampfireSelfTest implements SelfTest {
         c.ok(isLit(c, pos), "a small fireball lights it (mobGriefing on)");
     }
 
+    /** This mod's and V&amp;P's old names, block and item, become Core's (Core's ownership remap). */
     private void remap(Check c) {
-        @SuppressWarnings("unchecked")
-        IForgeRegistry<Block> blocks = (IForgeRegistry<Block>) (Object) ForgeRegistries.BLOCKS;
-        RegistryEvent.MissingMappings.Mapping<Block> m = new RegistryEvent.MissingMappings.Mapping<Block>(blocks, blocks, OWNERS, 4000);
-        RegistryEvent.MissingMappings.Mapping<Block> other = new RegistryEvent.MissingMappings.Mapping<Block>(blocks, blocks,
-                new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "lantern"), 4001);
-        CampfireContent.remapOwner(new RegistryEvent.MissingMappings<Block>(new ResourceLocation("minecraft", "blocks"), blocks, Arrays.asList(m, other)));
-        c.eq(RegistryEvent.MissingMappings.Action.REMAP, m.getAction(), "the owner's campfire remapped");
-        c.ok(m.getTarget() == this.campfire, "onto ours");
-        c.ok(other.getAction() != RegistryEvent.MissingMappings.Action.REMAP, "the owner's other blocks left alone");
-
-        @SuppressWarnings("unchecked")
-        IForgeRegistry<Item> items = (IForgeRegistry<Item>) (Object) ForgeRegistries.ITEMS;
-        RegistryEvent.MissingMappings.Mapping<Item> mi = new RegistryEvent.MissingMappings.Mapping<Item>(items, items, OWNERS, 5000);
-        CampfireContent.remapOwnerItems(new RegistryEvent.MissingMappings<Item>(new ResourceLocation("minecraft", "items"), items, Arrays.asList(mi)));
-        c.ok(mi.getAction() == RegistryEvent.MissingMappings.Action.REMAP && mi.getTarget() == Item.getItemFromBlock(this.campfire), "and its item");
+        for (ResourceLocation old : new ResourceLocation[] {OURS, OWNERS}) {
+            c.ok(CopyRemapping.target(ForgeRegistries.BLOCKS, old, "backportcore") == this.campfire, old + " becomes Core's");
+            c.ok(CopyRemapping.target(ForgeRegistries.ITEMS, old, "backportcore") == Item.getItemFromBlock(this.campfire),
+                    "and its item");
+        }
+        c.ok(CopyRemapping.target(ForgeRegistries.BLOCKS, new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "lantern"), "backportcore") == null,
+                "V&P's other blocks left alone");
     }
 
     private void bees(Check c) {
@@ -414,19 +412,5 @@ public final class CampfireSelfTest implements SelfTest {
         c.world.setBlockState(pos, lit(false, EnumFacing.NORTH), 3);
         c.ok(!BeeSmoke.isSmokeSource(c.world.getBlockState(pos)), "not unlit");
         c.ok(!BeeSmoke.isSmokey(c.world, pos.up(5)), "a hive above an unlit campfire is not calm");
-    }
-
-    /** With Village &amp; Pillage installed (its jar in eclipse/mods): no copy, lookups give the owner's. */
-    private void ownerPresent(Check c) {
-        c.ok(!CampfireContent.enabled(), "no copy with the owner installed");
-        c.ok(CampfireContent.campfire == null && CampfireContent.crackle == null, "nothing registered");
-        c.ok(!ForgeRegistries.BLOCKS.containsKey(OURS), "no buzzybeesbackport:campfire");
-        Block owner = Owners.block(Owners.VILLAGE_AND_PILLAGE, "campfire");
-        c.ok(owner != null && OWNERS.equals(owner.getRegistryName()), "lookups give the owner's campfire");
-        if (owner != null) {
-            BlockPos pos = c.area().add(8, 0, 8);
-            c.world.setBlockState(pos, owner.getDefaultState(), 3);
-            c.ok(BeeSmoke.isSmokey(c.world, pos.up(5)), "the owner's lit campfire calms bees");
-        }
     }
 }

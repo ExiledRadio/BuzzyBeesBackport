@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=Железный голем
 # --- campfire ---
 config.buzzybeesbackport.campfire=Костёр
 config.buzzybeesbackport.campfire.tooltip=Костёр, когда Village & Pillage Backport не установлен.
-config.buzzybeesbackport.campfire.enabled=Включено
-config.buzzybeesbackport.campfire.enabled.tooltip=Добавляет ли этот мод свою копию костра, когда Village & Pillage Backport не установлен. Если он установлен, используется его костёр, а этот параметр ничего не делает.
 config.buzzybeesbackport.campfire.cookTime=Время готовки
 config.buzzybeesbackport.campfire.cookTime.tooltip=Сколько готовится один предмет, в тактах. В 1.14 — 600 (30 секунд), втрое дольше, чем в печи.
 config.buzzybeesbackport.campfire.extraFoods=Дополнительная еда
 config.buzzybeesbackport.campfire.extraFoods.tooltip=Что готовит костёр. По умолчанию — каждый рецепт печи, у которого и исходный предмет, и результат являются едой; это собственный список 1.14 (сырое мясо, сырая рыба, картофель) плюс сырая еда из любых модов. Добавьте предмет, которого нет в списке по умолчанию, как 'modid:item' (готовится так же, как в печи) или 'modid:item=modid:result' (готовится в указанный результат). Добавьте ':meta' после любого из них, чтобы выбрать один вариант, например 'minecraft:fish:1=minecraft:cooked_fish:1'.
 config.buzzybeesbackport.campfire.excludedFoods=Исключённая еда
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=Предметы, которые костёр отказывается готовить, даже если по правилу выше он бы их приготовил, в виде 'modid:item' или 'modid:item:meta'.
-tile.buzzybeesbackport.campfire.name=Костёр
-subtitles.buzzybeesbackport.block.campfire.crackle=Костёр потрескивает
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=Прочность эндерняковых кирпичей

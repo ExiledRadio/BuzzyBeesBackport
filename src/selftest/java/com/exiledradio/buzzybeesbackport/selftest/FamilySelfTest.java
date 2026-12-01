@@ -49,8 +49,9 @@ public final class FamilySelfTest implements SelfTest {
             c.ok(true, "Village & Pillage not installed: family checks skipped");
             return;
         }
-        Block campfire = block("campfire");
-        c.ok(campfire != null && "villagerbackport".equals(campfire.getRegistryName().getNamespace()), "V&P's campfire is the one in use");
+        // Backport Core's since 1.5.1, with V&P installed as without.
+        Block campfire = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new ResourceLocation("backportcore", "campfire"));
+        c.ok(campfire != null && "backportcore".equals(campfire.getRegistryName().getNamespace()), "Backport Core's campfire is the one in use");
         c.ok(ForgeRegistries.BLOCKS.getValue(new ResourceLocation("buzzybeesbackport", "campfire")) == null
                 || !"buzzybeesbackport".equals(ForgeRegistries.BLOCKS.getValue(new ResourceLocation("buzzybeesbackport", "campfire")).getRegistryName().getNamespace()),
                 "our campfire copy is not registered beside it");

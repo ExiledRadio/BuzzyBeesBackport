@@ -59,7 +59,7 @@ public final class ModConfig {
 
     @Config.LangKey("config.buzzybeesbackport.campfire")
     @Config.Comment("The campfire, when Village & Pillage Backport is not installed.")
-    @Setting.Feature(icon = "buzzybeesbackport:campfire")
+    @Setting.Feature(icon = "backportcore:campfire")
     public static final Campfire campfire = new Campfire();
 
     // ------------------------------------------------------------------------------------------
@@ -219,13 +219,10 @@ public final class ModConfig {
         public com.exiledradio.backportcore.duplicate.DuplicateBlocks.Keep duplicates = com.exiledradio.backportcore.duplicate.DuplicateBlocks.Keep.OURS;
     }
 
-    /** Mirrors Village &amp; Pillage's own campfire category; the copied campfire classes read these. */
+    /** Mirrors Village &amp; Pillage's own campfire category; Backport Core's campfire reads these without V&amp;P. */
     public static final class Campfire {
         @Config.RequiresMcRestart
-        @Config.Comment({"Whether this mod adds its copy of the campfire when Village & Pillage Backport is not installed.",
-                "With it installed, its campfire is used and this does nothing."})
-        @Config.LangKey("config.buzzybeesbackport.campfire.enabled")
-        public boolean enabled = true;
+        // No "enabled" since 1.2.1: the campfire is Backport Core's (its shared blocks), in every game.
 
         @Config.Comment({"How long one item takes to cook, in ticks. 1.14's is 600 (30 seconds), three times a furnace."})
         @Config.RangeInt(min = 1, max = 72000)

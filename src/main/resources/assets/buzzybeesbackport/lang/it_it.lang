@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=Golem di ferro riparato
 # --- campfire ---
 config.buzzybeesbackport.campfire=Fuoco da campo
 config.buzzybeesbackport.campfire.tooltip=Il fuoco da campo, quando Village & Pillage Backport non è installata.
-config.buzzybeesbackport.campfire.enabled=Attivo
-config.buzzybeesbackport.campfire.enabled.tooltip=Se questa mod aggiunge la propria copia del fuoco da campo quando Village & Pillage Backport non è installata. Se è installata, viene usato il suo fuoco da campo e questa opzione non ha effetto.
 config.buzzybeesbackport.campfire.cookTime=Tempo di cottura
 config.buzzybeesbackport.campfire.cookTime.tooltip=Quanto ci mette un oggetto a cuocere, in tick. Quello della 1.14 è 600 (30 secondi), il triplo di una fornace.
 config.buzzybeesbackport.campfire.extraFoods=Cibi aggiuntivi
 config.buzzybeesbackport.campfire.extraFoods.tooltip=Cosa cuoce il fuoco da campo. Di base: ogni ricetta della fornace in cui sia l'ingrediente sia il risultato sono cibo, cioè la lista della 1.14 (carne cruda, pesce crudo, patate) più i cibi crudi di qualsiasi mod. Aggiungi un oggetto escluso di base come 'modid:item' (cotto come farebbe la fornace) o 'modid:item=modid:result' (cotto in quel risultato). Aggiungi ':meta' dopo l'uno o l'altro per scegliere una variante, ad esempio 'minecraft:fish:1=minecraft:cooked_fish:1'.
 config.buzzybeesbackport.campfire.excludedFoods=Cibi esclusi
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=Oggetti che il fuoco da campo rifiuta, anche se la regola qui sopra li cuocerebbe, come 'modid:item' o 'modid:item:meta'.
-tile.buzzybeesbackport.campfire.name=Fuoco da campo
-subtitles.buzzybeesbackport.block.campfire.crackle=Fuoco da campo crepita
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=Durezza dei mattoni di pietra dell'End

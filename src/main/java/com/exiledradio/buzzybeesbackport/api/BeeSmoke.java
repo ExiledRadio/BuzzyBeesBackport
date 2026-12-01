@@ -16,11 +16,12 @@ import java.util.function.Predicate;
 /**
  * What calms bees under a hive: 1.15's {@code CampfireBlock.isSmokeyPos}, and fire directly beneath.
  *
- * <p>The campfire is Village &amp; Pillage's (Rule 2: used when it is installed, read by name and its
- * {@code lit} property), or without it this mod's identical copy, read the same way. Other mods add theirs - Nether Update's soul campfire - with {@link #addSource}.
+ * <p>The campfire is Backport Core's (since Core 1.5.1, its shared blocks), read by name and its {@code lit}
+ * property; beside an older Village &amp; Pillage it is that mod's, and an older world's this mod's own copy. Other mods add theirs - Nether Update's soul campfire - with {@link #addSource}.
  */
 public final class BeeSmoke {
 
+    private static final ResourceLocation CORE_CAMPFIRE = new ResourceLocation("backportcore", "campfire");
     private static final ResourceLocation CAMPFIRE = new ResourceLocation("villagerbackport", "campfire");
     /** This mod's identical copy of it, registered when Village &amp; Pillage is absent. */
     private static final ResourceLocation OUR_CAMPFIRE = new ResourceLocation("buzzybeesbackport", "campfire");
@@ -39,7 +40,8 @@ public final class BeeSmoke {
     /** @return true for a lit campfire */
     public static boolean isSmokeSource(IBlockState state) {
         Block block = state.getBlock();
-        if (CAMPFIRE.equals(block.getRegistryName()) || OUR_CAMPFIRE.equals(block.getRegistryName())) {
+        if (CORE_CAMPFIRE.equals(block.getRegistryName()) || CAMPFIRE.equals(block.getRegistryName())
+                || OUR_CAMPFIRE.equals(block.getRegistryName())) {
             for (IProperty<?> p : state.getPropertyKeys()) {
                 if ("lit".equals(p.getName())) {
                     return Boolean.TRUE.equals(state.getValue(p));

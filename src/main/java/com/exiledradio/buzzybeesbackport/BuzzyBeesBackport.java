@@ -50,7 +50,10 @@ public final class BuzzyBeesBackport {
         com.exiledradio.buzzybeesbackport.worldgen.Placement115.register();
         // Its campfire applies mods.backport.Campfire (Backport Core's docs/CRAFTTWEAKER.md).
         com.exiledradio.backportcore.tweak.RecipeTweaks.register(com.exiledradio.backportcore.tweak.RecipeTweaks.CAMPFIRE,
-                MOD_ID, args -> com.exiledradio.buzzybeesbackport.campfire.CampfireRecipes.probe(args));
+                MOD_ID, args -> com.exiledradio.backportcore.shared.campfire.CampfireRecipes.probe(args));
+        // The campfire is Backport Core's since 1.2.1; its cooking settings stay here (V&P's win when both are installed).
+        com.exiledradio.backportcore.shared.campfire.CampfireContent.settings(MOD_ID, () -> ModConfig.campfire.cookTime,
+                () -> ModConfig.campfire.extraFoods, () -> ModConfig.campfire.excludedFoods);
         NetworkHandler.init();
         com.exiledradio.buzzybeesbackport.lookfeel.LookAndFeel.preInit();
         com.exiledradio.buzzybeesbackport.common.Compat.preInit();

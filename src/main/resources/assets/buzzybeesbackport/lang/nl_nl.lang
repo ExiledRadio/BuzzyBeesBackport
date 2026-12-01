@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=IJzergolem wordt gerepareer
 # --- campfire ---
 config.buzzybeesbackport.campfire=Kampvuur
 config.buzzybeesbackport.campfire.tooltip=Het kampvuur, als Village & Pillage Backport niet geïnstalleerd is.
-config.buzzybeesbackport.campfire.enabled=Ingeschakeld
-config.buzzybeesbackport.campfire.enabled.tooltip=Of deze mod zijn eigen kopie van het kampvuur toevoegt als Village & Pillage Backport niet geïnstalleerd is. Is die wel geïnstalleerd, dan wordt het kampvuur daarvan gebruikt en doet dit niets.
 config.buzzybeesbackport.campfire.cookTime=Gaartijd
 config.buzzybeesbackport.campfire.cookTime.tooltip=Hoe lang het duurt om één voorwerp te garen, in ticks. Die van 1.14 is 600 (30 seconden), drie keer zo lang als een oven.
 config.buzzybeesbackport.campfire.extraFoods=Extra voedsel
 config.buzzybeesbackport.campfire.extraFoods.tooltip=Wat het kampvuur gaart. Standaard: elk ovenrecept waarvan invoer en uitvoer allebei voedsel zijn, wat de eigen lijst van 1.14 is (rauw vlees, rauwe vis, aardappels) plus het rauwe voedsel van elke mod. Voeg een voorwerp dat de standaard weglaat toe als 'modid:item' (gegaard zoals de oven het zou doen) of 'modid:item=modid:result' (gegaard tot dat resultaat). Zet ':meta' achter een van beide om één variant te kiezen, bijv. 'minecraft:fish:1=minecraft:cooked_fish:1'.
 config.buzzybeesbackport.campfire.excludedFoods=Uitgesloten voedsel
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=Voorwerpen die het kampvuur weigert, ook al zou de regel hierboven ze garen, als 'modid:item' of 'modid:item:meta'.
-tile.buzzybeesbackport.campfire.name=Kampvuur
-subtitles.buzzybeesbackport.block.campfire.crackle=Kampvuur knettert
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=Hardheid van endblokstenen

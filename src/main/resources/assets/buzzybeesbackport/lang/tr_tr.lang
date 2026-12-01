@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=Demir Golem onarıldı
 # --- campfire ---
 config.buzzybeesbackport.campfire=Kamp Ateşi
 config.buzzybeesbackport.campfire.tooltip=Village & Pillage Backport yüklü değilken kamp ateşi.
-config.buzzybeesbackport.campfire.enabled=Etkin
-config.buzzybeesbackport.campfire.enabled.tooltip=Village & Pillage Backport yüklü değilken bu modun kendi kamp ateşi kopyasını ekleyip eklemeyeceği. O yüklüyse onun kamp ateşi kullanılır ve bu ayar hiçbir şey yapmaz.
 config.buzzybeesbackport.campfire.cookTime=Pişirme Süresi
 config.buzzybeesbackport.campfire.cookTime.tooltip=Bir eşyanın pişmesinin birim zaman cinsinden ne kadar sürdüğü. 1.14'te 600'dür (30 saniye), bir ocağın üç katı.
 config.buzzybeesbackport.campfire.extraFoods=Ek Yiyecekler
 config.buzzybeesbackport.campfire.extraFoods.tooltip=Kamp ateşinin neleri pişirdiği. Varsayılan olarak: girdisi ve çıktısı yiyecek olan her ocak tarifi; bu, 1.14'ün kendi listesi (çiğ et, çiğ balık, patates) artı her modun çiğ yiyecekleridir. Varsayılanın dışarıda bıraktığı bir eşyayı 'modid:item' (ocağın pişireceği gibi pişirilir) ya da 'modid:item=modid:result' (o sonuca pişirilir) olarak ekle. Tek bir türü seçmek için ikisinden birinin sonuna ':meta' ekle, örn. 'minecraft:fish:1=minecraft:cooked_fish:1'.
 config.buzzybeesbackport.campfire.excludedFoods=Hariç Tutulan Yiyecekler
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=Yukarıdaki kural pişirecek olsa bile kamp ateşinin reddettiği eşyalar, 'modid:item' ya da 'modid:item:meta' biçiminde.
-tile.buzzybeesbackport.campfire.name=Kamp Ateşi
-subtitles.buzzybeesbackport.block.campfire.crackle=Kamp Ateşi çatırdıyor
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=End Taşı Tuğlası Sertliği
