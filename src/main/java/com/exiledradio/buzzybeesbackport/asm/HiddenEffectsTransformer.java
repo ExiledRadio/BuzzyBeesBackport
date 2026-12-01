@@ -1,5 +1,6 @@
 package com.exiledradio.buzzybeesbackport.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -72,7 +73,7 @@ public final class HiddenEffectsTransformer implements IClassTransformer {
     }
 
     private static byte[] effect(byte[] bytes) {
-        ClassNode node = Asm.read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         if (node.interfaces.contains(HOLDER)) {
             return bytes;
         }
@@ -80,11 +81,11 @@ public final class HiddenEffectsTransformer implements IClassTransformer {
         String amplifier = field(node, "amplifier", "field_76461_c", "I");
         String ambient = field(node, "isAmbient", "field_82723_d", "Z");
         String particles = field(node, "showParticles", "field_188421_h", "Z");
-        MethodNode update = Asm.method(node, "onUpdate", "func_76455_a", "(" + ENTITY + ")Z");
-        MethodNode write = Asm.method(node, "writeCustomPotionEffectToNBT", "func_82719_a", "(" + NBT + ")" + NBT);
-        MethodNode read = Asm.method(node, "readCustomPotionEffectFromNBT", "func_82722_b", "(" + NBT + ")" + EFFECT_DESC);
+        MethodNode update = AsmUtil.method(node, "onUpdate", "func_76455_a", "(" + ENTITY + ")Z");
+        MethodNode write = AsmUtil.method(node, "writeCustomPotionEffectToNBT", "func_82719_a", "(" + NBT + ")" + NBT);
+        MethodNode read = AsmUtil.method(node, "readCustomPotionEffectFromNBT", "func_82722_b", "(" + NBT + ")" + EFFECT_DESC);
         if (duration == null || amplifier == null || ambient == null || particles == null || update == null || write == null || read == null) {
-            Asm.LOG.warn("P6 hidden effects: PotionEffect is not as expected; patch skipped (a stronger effect replaces a weaker one as in 1.12.2).");
+            BuzzyBeesCore.LOG.warn("P6 hidden effects: PotionEffect is not as expected; patch skipped (a stronger effect replaces a weaker one as in 1.12.2).");
             return bytes;
         }
 
@@ -153,16 +154,16 @@ public final class HiddenEffectsTransformer implements IClassTransformer {
             }
         }
         applied = true;
-        Asm.LOG.info("P6 hidden effects: patched PotionEffect.");
-        return Asm.write(node);
+        BuzzyBeesCore.LOG.info("P6 hidden effects: patched PotionEffect.");
+        return AsmUtil.write(node);
     }
 
     private static byte[] living(byte[] bytes) {
-        ClassNode node = Asm.read(bytes);
-        MethodNode add = Asm.method(node, "addPotionEffect", "func_70690_d", "(" + EFFECT_DESC + ")V");
-        List<AbstractInsnNode> combines = add == null ? null : Asm.calls(add, "combine", "func_76452_a", "(" + EFFECT_DESC + ")V");
+        ClassNode node = AsmUtil.read(bytes);
+        MethodNode add = AsmUtil.method(node, "addPotionEffect", "func_70690_d", "(" + EFFECT_DESC + ")V");
+        List<MethodInsnNode> combines = add == null ? null : AsmUtil.calls(add, "combine", "func_76452_a", "(" + EFFECT_DESC + ")V");
         if (combines == null || combines.size() != 1) {
-            Asm.LOG.warn("P6 hidden effects: EntityLivingBase.addPotionEffect is not as expected; a stronger effect replaces a weaker one as in 1.12.2.");
+            BuzzyBeesCore.LOG.warn("P6 hidden effects: EntityLivingBase.addPotionEffect is not as expected; a stronger effect replaces a weaker one as in 1.12.2.");
             return bytes;
         }
         AbstractInsnNode call = combines.get(0);
@@ -170,7 +171,7 @@ public final class HiddenEffectsTransformer implements IClassTransformer {
         add.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "combine",
                 "(" + EFFECT_DESC + EFFECT_DESC + ENTITY + ")V", false));
         appliedAdd = true;
-        Asm.LOG.info("P6 hidden effects: patched EntityLivingBase.addPotionEffect.");
-        return Asm.write(node);
+        BuzzyBeesCore.LOG.info("P6 hidden effects: patched EntityLivingBase.addPotionEffect.");
+        return AsmUtil.write(node);
     }
 }

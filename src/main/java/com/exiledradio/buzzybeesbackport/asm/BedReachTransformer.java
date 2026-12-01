@@ -1,5 +1,6 @@
 package com.exiledradio.buzzybeesbackport.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -33,18 +34,18 @@ public final class BedReachTransformer implements IClassTransformer {
         if (!TARGET.equals(transformedName) || basicClass == null) {
             return basicClass;
         }
-        ClassNode node = Asm.read(basicClass);
-        MethodNode sleep = Asm.method(node, "trySleep", "func_180469_a",
+        ClassNode node = AsmUtil.read(basicClass);
+        MethodNode sleep = AsmUtil.method(node, "trySleep", "func_180469_a",
                 "(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/entity/player/EntityPlayer$SleepResult;");
         if (sleep == null) {
-            Asm.LOG.warn("P10 bed reach: trySleep not found; patch skipped.");
+            BuzzyBeesCore.LOG.warn("P10 bed reach: trySleep not found; patch skipped.");
             return basicClass;
         }
-        List<AbstractInsnNode> range = Asm.calls(sleep, "bedInRange", "func_190774_a", RANGE_DESC);
-        List<AbstractInsnNode> near = Asm.calls(sleep, "getEntitiesWithinAABB", "func_175647_a", NEAR_DESC);
+        List<MethodInsnNode> range = AsmUtil.calls(sleep, "bedInRange", "func_190774_a", RANGE_DESC);
+        List<MethodInsnNode> near = AsmUtil.calls(sleep, "getEntitiesWithinAABB", "func_175647_a", NEAR_DESC);
         if (range.size() != 1 || near.size() != 1 || range.get(0).getOpcode() != Opcodes.INVOKESPECIAL
                 || near.get(0).getOpcode() != Opcodes.INVOKEVIRTUAL) {
-            Asm.LOG.warn("P10 bed reach: unexpected shape ({} bedInRange, {} getEntitiesWithinAABB calls); patch skipped.",
+            BuzzyBeesCore.LOG.warn("P10 bed reach: unexpected shape ({} bedInRange, {} getEntitiesWithinAABB calls); patch skipped.",
                     range.size(), near.size());
             return basicClass;
         }
@@ -53,7 +54,7 @@ public final class BedReachTransformer implements IClassTransformer {
         sleep.instructions.set(near.get(0), new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "monstersNearBed",
                 "(Lnet/minecraft/world/World;Ljava/lang/Class;Lnet/minecraft/util/math/AxisAlignedBB;Lcom/google/common/base/Predicate;)Ljava/util/List;", false));
         applied = true;
-        Asm.LOG.info("P10 bed reach: patched {}.", TARGET);
-        return Asm.write(node);
+        BuzzyBeesCore.LOG.info("P10 bed reach: patched {}.", TARGET);
+        return AsmUtil.write(node);
     }
 }

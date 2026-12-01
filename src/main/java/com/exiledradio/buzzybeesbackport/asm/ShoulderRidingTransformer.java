@@ -1,5 +1,6 @@
 package com.exiledradio.buzzybeesbackport.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -32,15 +33,15 @@ public final class ShoulderRidingTransformer implements IClassTransformer {
         if (!TARGET.equals(transformedName) || basicClass == null) {
             return basicClass;
         }
-        ClassNode node = Asm.read(basicClass);
-        MethodNode update = Asm.method(node, "onLivingUpdate", "func_70636_d", "()V");
+        ClassNode node = AsmUtil.read(basicClass);
+        MethodNode update = AsmUtil.method(node, "onLivingUpdate", "func_70636_d", "()V");
         if (update == null) {
-            Asm.LOG.warn("P5 parrots while riding: onLivingUpdate not found; patch skipped.");
+            BuzzyBeesCore.LOG.warn("P5 parrots while riding: onLivingUpdate not found; patch skipped.");
             return basicClass;
         }
-        List<AbstractInsnNode> drops = Asm.calls(update, "spawnShoulderEntities", "func_192030_dh", "()V");
+        List<MethodInsnNode> drops = AsmUtil.calls(update, "spawnShoulderEntities", "func_192030_dh", "()V");
         if (drops.size() != 1) {
-            Asm.LOG.warn("P5 parrots while riding: unexpected shape ({} spawnShoulderEntities calls); patch skipped.", drops.size());
+            BuzzyBeesCore.LOG.warn("P5 parrots while riding: unexpected shape ({} spawnShoulderEntities calls); patch skipped.", drops.size());
             return basicClass;
         }
         // The isRiding() of the drop test: within the few instructions of that one condition.
@@ -51,22 +52,22 @@ public final class ShoulderRidingTransformer implements IClassTransformer {
                 continue;
             }
             steps++;
-            if (insn.getOpcode() == Opcodes.INVOKEVIRTUAL && Asm.isCall(insn, "isRiding", "func_184218_aH", "()Z")) {
+            if (insn.getOpcode() == Opcodes.INVOKEVIRTUAL && AsmUtil.isCall(insn, "isRiding", "func_184218_aH", "()Z")) {
                 riding = insn;
                 break;
             }
-            if (insn instanceof MethodInsnNode && !Asm.isCall(insn, "isInWater", "func_70090_H", "()Z")) {
+            if (insn instanceof MethodInsnNode && !AsmUtil.isCall(insn, "isInWater", "func_70090_H", "()Z")) {
                 break; // only isInWater() may stand between, as in vanilla's condition
             }
         }
         if (riding == null) {
-            Asm.LOG.warn("P5 parrots while riding: the shoulder-drop test is not where expected; patch skipped.");
+            BuzzyBeesCore.LOG.warn("P5 parrots while riding: the shoulder-drop test is not where expected; patch skipped.");
             return basicClass;
         }
         update.instructions.set(riding, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "ridingDrops",
                 "(Lnet/minecraft/entity/player/EntityPlayer;)Z", false));
         applied = true;
-        Asm.LOG.info("P5 parrots while riding: patched {}.", TARGET);
-        return Asm.write(node);
+        BuzzyBeesCore.LOG.info("P5 parrots while riding: patched {}.", TARGET);
+        return AsmUtil.write(node);
     }
 }

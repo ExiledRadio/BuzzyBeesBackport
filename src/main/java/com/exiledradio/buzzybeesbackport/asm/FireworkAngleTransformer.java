@@ -1,5 +1,6 @@
 package com.exiledradio.buzzybeesbackport.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -36,10 +37,10 @@ public final class FireworkAngleTransformer implements IClassTransformer {
         if (!TARGET.equals(transformedName) || basicClass == null) {
             return basicClass;
         }
-        ClassNode node = Asm.read(basicClass);
-        MethodNode update = Asm.method(node, "onUpdate", "func_70071_h_", "()V");
+        ClassNode node = AsmUtil.read(basicClass);
+        MethodNode update = AsmUtil.method(node, "onUpdate", "func_70071_h_", "()V");
         if (update == null) {
-            Asm.LOG.warn("P4 dispensed fireworks: onUpdate not found; patch skipped.");
+            BuzzyBeesCore.LOG.warn("P4 dispensed fireworks: onUpdate not found; patch skipped.");
             return basicClass;
         }
         List<AbstractInsnNode> speedUps = new ArrayList<AbstractInsnNode>();
@@ -51,22 +52,22 @@ public final class FireworkAngleTransformer implements IClassTransformer {
                 rises.add(insn);
             }
         }
-        List<AbstractInsnNode> moves = Asm.calls(update, "move", "func_70091_d", "(Lnet/minecraft/entity/MoverType;DDD)V");
+        List<MethodInsnNode> moves = AsmUtil.calls(update, "move", "func_70091_d", "(Lnet/minecraft/entity/MoverType;DDD)V");
         if (speedUps.size() != 2 || rises.size() != 1 || moves.size() != 1) {
-            Asm.LOG.warn("P4 dispensed fireworks: unexpected shape ({} x1.15, {} +0.04, {} move calls); patch skipped.",
+            BuzzyBeesCore.LOG.warn("P4 dispensed fireworks: unexpected shape ({} x1.15, {} +0.04, {} move calls); patch skipped.",
                     speedUps.size(), rises.size(), moves.size());
             return basicClass;
         }
         // Start: the "this" of "this.motionX *= 1.15" (aload 0, dup, getfield motionX, ldc 1.15).
-        AbstractInsnNode getX = Asm.previous(speedUps.get(0));
-        AbstractInsnNode dup = getX == null ? null : Asm.previous(getX);
-        AbstractInsnNode start = dup == null ? null : Asm.previous(dup);
+        AbstractInsnNode getX = AsmUtil.previous(speedUps.get(0));
+        AbstractInsnNode dup = getX == null ? null : AsmUtil.previous(getX);
+        AbstractInsnNode start = dup == null ? null : AsmUtil.previous(dup);
         // End: the "this" of "this.move(MoverType.SELF, ...)" (aload 0, getstatic SELF).
         AbstractInsnNode end = null;
         for (AbstractInsnNode insn = start; insn != null && insn != moves.get(0); insn = insn.getNext()) {
             if (insn instanceof FieldInsnNode && insn.getOpcode() == Opcodes.GETSTATIC
                     && "net/minecraft/entity/MoverType".equals(((FieldInsnNode) insn).owner)) {
-                end = Asm.previous(insn);
+                end = AsmUtil.previous(insn);
                 break;
             }
         }
@@ -74,7 +75,7 @@ public final class FireworkAngleTransformer implements IClassTransformer {
                 || dup.getOpcode() != Opcodes.DUP || getX.getOpcode() != Opcodes.GETFIELD
                 || end.getOpcode() != Opcodes.ALOAD || ((VarInsnNode) end).var != 0 || !between(start, rises.get(0), end)
                 || !between(start, speedUps.get(1), end) || !straight(start, end)) {
-            Asm.LOG.warn("P4 dispensed fireworks: the speed-up is not where expected; patch skipped.");
+            BuzzyBeesCore.LOG.warn("P4 dispensed fireworks: the speed-up is not where expected; patch skipped.");
             return basicClass;
         }
         InsnList hook = new InsnList();
@@ -91,8 +92,8 @@ public final class FireworkAngleTransformer implements IClassTransformer {
             insn = next;
         }
         applied = true;
-        Asm.LOG.info("P4 dispensed fireworks: patched {}.", TARGET);
-        return Asm.write(node);
+        BuzzyBeesCore.LOG.info("P4 dispensed fireworks: patched {}.", TARGET);
+        return AsmUtil.write(node);
     }
 
     private static boolean between(AbstractInsnNode from, AbstractInsnNode target, AbstractInsnNode to) {

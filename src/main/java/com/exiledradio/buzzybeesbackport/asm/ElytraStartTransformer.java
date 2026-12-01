@@ -1,5 +1,6 @@
 package com.exiledradio.buzzybeesbackport.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -33,29 +34,29 @@ public final class ElytraStartTransformer implements IClassTransformer {
         if (!TARGET.equals(transformedName) || basicClass == null) {
             return basicClass;
         }
-        ClassNode node = Asm.read(basicClass);
-        MethodNode action = Asm.method(node, "processEntityAction", "func_147357_a",
+        ClassNode node = AsmUtil.read(basicClass);
+        MethodNode action = AsmUtil.method(node, "processEntityAction", "func_147357_a",
                 "(Lnet/minecraft/network/play/client/CPacketEntityAction;)V");
         if (action == null) {
-            Asm.LOG.warn("P3 elytra while rising: processEntityAction not found; patch skipped.");
+            BuzzyBeesCore.LOG.warn("P3 elytra while rising: processEntityAction not found; patch skipped.");
             return basicClass;
         }
         List<AbstractInsnNode> reads = new ArrayList<AbstractInsnNode>();
         for (AbstractInsnNode insn : action.instructions.toArray()) {
-            if (Asm.isField(insn, Opcodes.GETFIELD, "motionY", "field_70181_x", "D")) {
+            if (AsmUtil.isField(insn, Opcodes.GETFIELD, "motionY", "field_70181_x", "D")) {
                 reads.add(insn);
             }
         }
-        AbstractInsnNode owner = reads.size() == 1 ? Asm.previous(reads.get(0)) : null;
+        AbstractInsnNode owner = reads.size() == 1 ? AsmUtil.previous(reads.get(0)) : null;
         if (reads.size() != 1 || !(owner instanceof FieldInsnNode)
                 || !"Lnet/minecraft/entity/player/EntityPlayerMP;".equals(((FieldInsnNode) owner).desc)) {
-            Asm.LOG.warn("P3 elytra while rising: unexpected shape ({} motionY reads); patch skipped.", reads.size());
+            BuzzyBeesCore.LOG.warn("P3 elytra while rising: unexpected shape ({} motionY reads); patch skipped.", reads.size());
             return basicClass;
         }
         action.instructions.set(reads.get(0), new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "fallSpeed",
                 "(Lnet/minecraft/entity/player/EntityPlayerMP;)D", false));
         applied = true;
-        Asm.LOG.info("P3 elytra while rising: patched {}.", TARGET);
-        return Asm.write(node);
+        BuzzyBeesCore.LOG.info("P3 elytra while rising: patched {}.", TARGET);
+        return AsmUtil.write(node);
     }
 }

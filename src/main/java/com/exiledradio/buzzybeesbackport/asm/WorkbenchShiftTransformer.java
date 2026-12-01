@@ -1,5 +1,6 @@
 package com.exiledradio.buzzybeesbackport.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -32,16 +33,16 @@ public final class WorkbenchShiftTransformer implements IClassTransformer {
         if (!TARGET.equals(transformedName) || basicClass == null) {
             return basicClass;
         }
-        ClassNode node = Asm.read(basicClass);
-        MethodNode transfer = Asm.method(node, "transferStackInSlot", "func_82846_b",
+        ClassNode node = AsmUtil.read(basicClass);
+        MethodNode transfer = AsmUtil.method(node, "transferStackInSlot", "func_82846_b",
                 "(Lnet/minecraft/entity/player/EntityPlayer;I)Lnet/minecraft/item/ItemStack;");
         if (transfer == null) {
-            Asm.LOG.warn("P2 crafting table shift-click: transferStackInSlot not found; patch skipped.");
+            BuzzyBeesCore.LOG.warn("P2 crafting table shift-click: transferStackInSlot not found; patch skipped.");
             return basicClass;
         }
-        List<AbstractInsnNode> merges = Asm.calls(transfer, "mergeItemStack", "func_75135_a", MERGE_DESC);
+        List<MethodInsnNode> merges = AsmUtil.calls(transfer, "mergeItemStack", "func_75135_a", MERGE_DESC);
         if (merges.size() != 4 || !range(merges.get(1), 37, 46) || !range(merges.get(2), 10, 37)) {
-            Asm.LOG.warn("P2 crafting table shift-click: unexpected shape ({} mergeItemStack calls); patch skipped.", merges.size());
+            BuzzyBeesCore.LOG.warn("P2 crafting table shift-click: unexpected shape ({} mergeItemStack calls); patch skipped.", merges.size());
             return basicClass;
         }
         for (int i = 1; i <= 2; i++) {
@@ -49,18 +50,18 @@ public final class WorkbenchShiftTransformer implements IClassTransformer {
                     "(Lnet/minecraft/inventory/Container;Lnet/minecraft/item/ItemStack;IIZ)Z", false));
         }
         applied = true;
-        Asm.LOG.info("P2 crafting table shift-click: patched {}.", TARGET);
-        return Asm.write(node);
+        BuzzyBeesCore.LOG.info("P2 crafting table shift-click: patched {}.", TARGET);
+        return AsmUtil.write(node);
     }
 
     /** The call's arguments end with the constants start, end, false. */
     private static boolean range(AbstractInsnNode call, int start, int end) {
-        AbstractInsnNode reverse = Asm.previous(call);
-        AbstractInsnNode to = Asm.previous(reverse);
-        AbstractInsnNode from = to == null ? null : Asm.previous(to);
-        Integer r = Asm.intConstant(reverse);
-        Integer t = Asm.intConstant(to);
-        Integer f = Asm.intConstant(from);
+        AbstractInsnNode reverse = AsmUtil.previous(call);
+        AbstractInsnNode to = AsmUtil.previous(reverse);
+        AbstractInsnNode from = to == null ? null : AsmUtil.previous(to);
+        Integer r = AsmUtil.intConstant(reverse);
+        Integer t = AsmUtil.intConstant(to);
+        Integer f = AsmUtil.intConstant(from);
         return r != null && r == 0 && t != null && t == end && f != null && f == start;
     }
 }
