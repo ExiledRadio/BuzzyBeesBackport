@@ -4,22 +4,22 @@
 table and swap it into `DESCRIPTION.md`.
 
 Scenes are in the `Backport Showcase` instance. The 2026-12 revamp (R2-R5 in
-`Releases/screenshot-scenes/REVAMP_PLAN.md`) added or replaced the ones marked "draft". Its scenes were built on the
+`Releases/screenshot-scenes/REVAMP_PLAN.md`) added or replaced the rows that have a "Replaces" entry. Its scenes were built on the
 `G:\VBPTest\showcase-uabb` rig, in `AquaticBeesShowcase`, a copy of the instance's seed 171 world, so the
-coordinates below are the instance's. The framing drafts are in `Releases/screenshot-scenes/uabb-review/`. Older
+coordinates below are the instance's. The finals are in `Releases/screenshot-scenes/uabb-review/finals/`, named as below: shot with Complementary Reimagined r5.7.1 (default settings) under OptiFine HD U G5, from a client with the instance's mods joined to the rig, so the instance itself was not used. Older
 scenes are numbered as in `Releases/screenshot-scenes/SCENES.md`.
 
 | File | Where it sits | Replaces | Scene | Taken | URL |
 | --- | --- | --- | --- | --- | --- |
-| `bb-meadow-hero.jpg` | header | `bb-beehives-flower-field` | Hero meadow | draft | |
-| `bb-angry-bees-close.jpg` | Bees | `bb-angry-bees-zombie` | Angry bees | draft | |
-| `bb-bees-pollinating-crops.jpg` | Bees | new | Farm | draft | |
-| `bb-bees-flying-home.gif` | Bees | new | Farm GIF | draft | |
+| `bb-meadow-hero.jpg` | header | `bb-beehives-flower-field` | Hero meadow | yes | |
+| `bb-angry-bees-close.jpg` | Bees | `bb-angry-bees-zombie` | Angry bees | yes | |
+| `bb-bees-pollinating-crops.jpg` | Bees | new | Farm | yes | |
+| `bb-bees-flying-home.gif` | Bees | new | Farm GIF | yes | |
 | `bb-bee-nest-oak-tree.jpg` | Nests and hives | | 12 (`SCENES.md`) | yes | `2180/908/bb-bee-nest-oak-tree-jpg.jpg` |
-| `bb-honey-dripping.gif` | Nests and hives | new | Farm GIF | draft | |
+| `bb-honey-dripping.gif` | Nests and hives | new | Farm GIF | yes | |
 | `bb-honeycomb-hive-sunset.jpg` | Honey | | 15 (`SCENES.md`) | yes | `2180/905/bb-honeycomb-hive-sunset-jpg.jpg` |
-| `bb-honey-bottle.jpg` | Honey | new | Farm | draft | |
-| `bb-honey-block-tower.jpg` | Honey | new | Honey tower | draft | |
+| `bb-honey-bottle.jpg` | Honey | new | Farm | yes | |
+| `bb-honey-block-tower.jpg` | Honey | new | Honey tower | yes | |
 | `bb-cracked-iron-golems.jpg` | Iron golems | | 14 (`SCENES.md`) | yes | `2180/909/bb-cracked-iron-golems-jpg.jpg` |
 
 All URLs are prefixed with `https://media.forgecdn.net/attachments/`. Delete each replaced image from the Images tab
