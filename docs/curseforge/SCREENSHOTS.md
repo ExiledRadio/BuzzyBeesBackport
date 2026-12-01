@@ -55,4 +55,4 @@ that server's scenes folder and run `/sch file <scene>` (ShowcaseHelper). Never 
 | GIF | Teleport | Time | Setup |
 | --- | --- | --- | --- |
 | Honey dripping | `/tp @p -602.4 69 -759.5 -90 10` | 2500 | The three full hives under the slab beam. |
-| Bees flying home | `/tp @p -605.5 69 -749.5 -124 6` | 2500 | Farm built with `ai`. Flowers at `-603 69 -753`, `-603 69 -755`, `-604 69 -754`, `-602 69 -752`. Summon four bees by the flowers with `HasNectar:1b`, `HivePos:{X:-600,Y:71,Z:-754}` and `CannotEnterHiveTicks` of 30, 50, 70 and 90 so they go in one by one (commands in `tools/gif_bb_home.py`). |
+| Bees flying home | `/tp @p -605.5 69 -749.5 -124 6` | 2500 | Farm built with `ai`. Replace the campfire hive at `-600 71 -754` so it is empty (`/blockdata ... {HoneyLevel:5}` after), kill every bee nearby, then summon four bees behind the camera with `HasNectar:1b` and `HivePos:{X:-600,Y:71,Z:-754}`. They fly in over the camera and into the hive, so the loop starts and ends with no bees (commands in `tools/gif_bb_home2.py`). |
