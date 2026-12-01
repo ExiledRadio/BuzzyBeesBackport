@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=アイアンゴーレムが
 # --- campfire ---
 config.buzzybeesbackport.campfire=焚き火
 config.buzzybeesbackport.campfire.tooltip=Village & Pillage Backportがインストールされていないときの焚き火です。
-config.buzzybeesbackport.campfire.enabled=有効
-config.buzzybeesbackport.campfire.enabled.tooltip=Village & Pillage Backportがインストールされていないとき、このModが独自の焚き火を追加するかどうかです。インストールされている場合はそちらの焚き火が使われ、この設定は何もしません。
 config.buzzybeesbackport.campfire.cookTime=調理時間
 config.buzzybeesbackport.campfire.cookTime.tooltip=アイテム1個の調理にかかる時間（ティック）です。1.14の値は600（30秒）で、かまどの3倍です。
 config.buzzybeesbackport.campfire.extraFoods=追加の食べ物
 config.buzzybeesbackport.campfire.extraFoods.tooltip=焚き火で調理できるものです。デフォルトでは、材料と完成品がどちらも食べ物であるかまどのレシピすべてです。これは1.14本来のリスト（生肉、生魚、ジャガイモ）に、あらゆるModの生の食べ物を加えたものです。デフォルトに含まれないアイテムは、'modid:item'（かまどと同じように調理）または'modid:item=modid:result'（その結果に調理）として追加します。どちらかの後に':meta'を付けると特定の種類を指定できます。例：'minecraft:fish:1=minecraft:cooked_fish:1'。
 config.buzzybeesbackport.campfire.excludedFoods=除外する食べ物
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=上のルールで調理対象になる場合でも、焚き火が受け付けないアイテムです。'modid:item'または'modid:item:meta'の形式です。
-tile.buzzybeesbackport.campfire.name=焚き火
-subtitles.buzzybeesbackport.block.campfire.crackle=焚き火が燃える
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=エンドストーンレンガの硬さ

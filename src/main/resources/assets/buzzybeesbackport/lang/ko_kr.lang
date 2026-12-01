@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=철 골렘이 수리됨
 # --- campfire ---
 config.buzzybeesbackport.campfire=모닥불
 config.buzzybeesbackport.campfire.tooltip=Village & Pillage Backport가 설치되지 않았을 때의 모닥불입니다.
-config.buzzybeesbackport.campfire.enabled=활성화
-config.buzzybeesbackport.campfire.enabled.tooltip=Village & Pillage Backport가 설치되지 않았을 때 이 모드가 자체 모닥불을 추가할지 여부입니다. 설치되어 있으면 그 모드의 모닥불이 사용되며 이 설정은 아무 효과가 없습니다.
 config.buzzybeesbackport.campfire.cookTime=조리 시간
 config.buzzybeesbackport.campfire.cookTime.tooltip=아이템 하나를 익히는 데 걸리는 시간(틱)입니다. 1.14의 값은 600(30초)으로, 화로의 세 배입니다.
 config.buzzybeesbackport.campfire.extraFoods=추가 음식
 config.buzzybeesbackport.campfire.extraFoods.tooltip=모닥불이 익히는 것입니다. 기본적으로 재료와 결과물이 모두 음식인 모든 화로 제작법이며, 이는 1.14 본래의 목록(익히지 않은 고기, 익히지 않은 생선, 감자)에 모든 모드의 날음식을 더한 것입니다. 기본값에 빠진 아이템은 'modid:item'(화로와 같은 결과로 익힘) 또는 'modid:item=modid:result'(그 결과물로 익힘)로 추가합니다. 어느 쪽이든 뒤에 ':meta'를 붙이면 특정 변종을 고를 수 있습니다. 예: 'minecraft:fish:1=minecraft:cooked_fish:1'.
 config.buzzybeesbackport.campfire.excludedFoods=제외할 음식
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=위의 규칙대로라면 익힐 수 있더라도 모닥불이 받지 않는 아이템을 'modid:item' 또는 'modid:item:meta' 형식으로 지정합니다.
-tile.buzzybeesbackport.campfire.name=모닥불
-subtitles.buzzybeesbackport.block.campfire.crackle=모닥불이 타닥거림
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=엔드 석재 벽돌 단단함

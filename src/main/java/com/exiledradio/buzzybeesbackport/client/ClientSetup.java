@@ -37,7 +37,6 @@ public final class ClientSetup {
         com.exiledradio.buzzybeesbackport.honey.client.HoneyClient.init();
         com.exiledradio.buzzybeesbackport.bee.client.BeeClient.init();
         com.exiledradio.buzzybeesbackport.tweaks.client.TweaksClient.init();
-        com.exiledradio.buzzybeesbackport.campfire.client.CampfireClient.init();
         // Sneak and Sprint, Hold or Toggle, are Backport Core's since 1.4.7: an old config's Toggle carries over.
         com.exiledradio.buzzybeesbackport.lookfeel.client.ToggleMigration.migrate();
         // `runClient -Pselftest=client`: the look-and-feel title-screen check, reached by name (a release jar has no test classes).

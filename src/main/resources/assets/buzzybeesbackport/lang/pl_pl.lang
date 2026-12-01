@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=Żelazny golem naprawiony
 # --- campfire ---
 config.buzzybeesbackport.campfire=Ognisko
 config.buzzybeesbackport.campfire.tooltip=Ognisko, gdy Village & Pillage Backport nie jest zainstalowany.
-config.buzzybeesbackport.campfire.enabled=Włączone
-config.buzzybeesbackport.campfire.enabled.tooltip=Czy ten mod dodaje własną kopię ogniska, gdy Village & Pillage Backport nie jest zainstalowany. Gdy jest zainstalowany, używane jest jego ognisko, a to ustawienie nic nie robi.
 config.buzzybeesbackport.campfire.cookTime=Czas pieczenia
 config.buzzybeesbackport.campfire.cookTime.tooltip=Jak długo piecze się jeden przedmiot, w tikach. W 1.14 to 600 (30 sekund), trzy razy dłużej niż w piecu.
 config.buzzybeesbackport.campfire.extraFoods=Dodatkowe jedzenie
 config.buzzybeesbackport.campfire.extraFoods.tooltip=Co piecze ognisko. Domyślnie: każda receptura pieca, której składnik i wynik są jedzeniem, czyli lista z 1.14 (surowe mięso, surowe ryby, ziemniaki) plus surowe jedzenie z każdego moda. Dodaj przedmiot pominięty domyślnie jako 'modid:item' (pieczony tak jak w piecu) lub 'modid:item=modid:result' (pieczony na ten wynik). Dopisz ':meta' po którymkolwiek z nich, by wybrać jeden wariant, np. 'minecraft:fish:1=minecraft:cooked_fish:1'.
 config.buzzybeesbackport.campfire.excludedFoods=Wykluczone jedzenie
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=Przedmioty, których ognisko nie przyjmie, choć reguła powyżej by je upiekła, jako 'modid:item' lub 'modid:item:meta'.
-tile.buzzybeesbackport.campfire.name=Ognisko
-subtitles.buzzybeesbackport.block.campfire.crackle=Ognisko trzaska
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=Twardość endowych kamiennych cegieł

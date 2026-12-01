@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=Gólem de hierro reparado
 # --- campfire ---
 config.buzzybeesbackport.campfire=Hoguera
 config.buzzybeesbackport.campfire.tooltip=La hoguera, cuando Village & Pillage Backport no está instalado.
-config.buzzybeesbackport.campfire.enabled=Activado
-config.buzzybeesbackport.campfire.enabled.tooltip=Si este mod añade su propia copia de la hoguera cuando Village & Pillage Backport no está instalado. Si está instalado, se usa su hoguera y esto no hace nada.
 config.buzzybeesbackport.campfire.cookTime=Tiempo de cocción
 config.buzzybeesbackport.campfire.cookTime.tooltip=Cuánto tarda en cocinarse un objeto, en tics. En la 1.14 son 600 (30 segundos), el triple que en un horno.
 config.buzzybeesbackport.campfire.extraFoods=Alimentos adicionales
 config.buzzybeesbackport.campfire.extraFoods.tooltip=Lo que cocina la hoguera. Por defecto, toda receta de horno cuyo ingrediente y resultado sean comida, que es la lista propia de la 1.14 (carne cruda, pescado crudo, patatas) más los alimentos crudos de cualquier mod. Añade un objeto que el valor por defecto deja fuera como 'modid:item' (se cocina como lo haría en el horno) o 'modid:item=modid:result' (se cocina y da ese resultado). Añade ':meta' después de cualquiera de los dos para elegir una variante, p. ej., 'minecraft:fish:1=minecraft:cooked_fish:1'.
 config.buzzybeesbackport.campfire.excludedFoods=Alimentos excluidos
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=Objetos que la hoguera rechaza aunque la regla de arriba los cocinaría, como 'modid:item' o 'modid:item:meta'.
-tile.buzzybeesbackport.campfire.name=Hoguera
-subtitles.buzzybeesbackport.block.campfire.crackle=Hoguera chisporrotea
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=Dureza de los ladrillos de piedra del End

@@ -1,6 +1,7 @@
 # 1.2.1
 
 *   **CraftTweaker**: the campfire takes `mods.backport.Campfire` changes (see Backport Core's guide).
+*   **The campfire moved to Backport Core** 1.5.1, so this mod and Village & Pillage Backport share one. A world with this mod's campfires no longer stops at the missing-blocks prompt when Village & Pillage is added: campfires, lit or out, keep what was cooking on them. The `campfire.enabled` setting is gone; the cooking settings stay.
 
 Needs Backport Core 1.5.1 or newer.
 

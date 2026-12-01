@@ -31,7 +31,6 @@ public final class NetworkHandler {
     public static void init() {
         channel = NetworkRegistry.INSTANCE.newSimpleChannel(CHANNEL);
         // Streams register their packets below, in id order.
-        channel.registerMessage(com.exiledradio.buzzybeesbackport.campfire.PacketCampfireDowse.Handler.class,
-                com.exiledradio.buzzybeesbackport.campfire.PacketCampfireDowse.class, 35, net.minecraftforge.fml.relauncher.Side.CLIENT);
+        // 35 was the campfire's dowsing burst, Backport Core's since 1.2.1 (its own channel).
     }
 }

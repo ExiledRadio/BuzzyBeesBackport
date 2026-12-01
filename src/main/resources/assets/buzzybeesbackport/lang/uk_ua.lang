@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=Залізний голем
 # --- campfire ---
 config.buzzybeesbackport.campfire=Багаття
 config.buzzybeesbackport.campfire.tooltip=Багаття, коли Village & Pillage Backport не встановлено.
-config.buzzybeesbackport.campfire.enabled=Увімкнено
-config.buzzybeesbackport.campfire.enabled.tooltip=Чи додає цей мод власну копію багаття, коли Village & Pillage Backport не встановлено. Якщо його встановлено, використовується його багаття, а цей параметр нічого не робить.
 config.buzzybeesbackport.campfire.cookTime=Час приготування
 config.buzzybeesbackport.campfire.cookTime.tooltip=Скільки готується один предмет, у тактах. У 1.14 — 600 (30 секунд), утричі довше, ніж у печі.
 config.buzzybeesbackport.campfire.extraFoods=Додаткова їжа
 config.buzzybeesbackport.campfire.extraFoods.tooltip=Що готує багаття. Типово — кожен рецепт печі, у якого і вхідний предмет, і результат є їжею; це власний список 1.14 (сире м’ясо, сира риба, картопля) плюс сира їжа з будь-яких модів. Додайте предмет, якого немає в типовому списку, як 'modid:item' (готується так само, як у печі) або 'modid:item=modid:result' (готується на вказаний результат). Додайте ':meta' після будь-якого з них, щоб вибрати один варіант, наприклад 'minecraft:fish:1=minecraft:cooked_fish:1'.
 config.buzzybeesbackport.campfire.excludedFoods=Виключена їжа
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=Предмети, які багаття відмовляється готувати, навіть якщо за правилом вище воно б їх приготувало, у вигляді 'modid:item' або 'modid:item:meta'.
-tile.buzzybeesbackport.campfire.name=Багаття
-subtitles.buzzybeesbackport.block.campfire.crackle=Багаття потріскує
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=Міцність цегли з каменю Енду

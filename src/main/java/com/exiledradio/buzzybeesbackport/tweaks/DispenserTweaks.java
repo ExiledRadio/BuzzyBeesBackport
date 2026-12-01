@@ -34,6 +34,8 @@ import net.minecraft.world.World;
  */
 final class DispenserTweaks {
 
+    /** Backport Core's (its shared blocks, since 1.5.1). */
+    private static final ResourceLocation CORE_CAMPFIRE = new ResourceLocation("backportcore", "campfire");
     private static final ResourceLocation CAMPFIRE = new ResourceLocation("villagerbackport", "campfire");
     /** This mod's identical copy, registered when Village &amp; Pillage is absent. */
     private static final ResourceLocation OUR_CAMPFIRE = new ResourceLocation("buzzybeesbackport", "campfire");
@@ -137,7 +139,8 @@ final class DispenserTweaks {
     /** @return a campfire's {@code lit} property, or null for anything else */
     @SuppressWarnings("unchecked")
     static IProperty<Boolean> litProperty(IBlockState state) {
-        if (!CAMPFIRE.equals(state.getBlock().getRegistryName()) && !OUR_CAMPFIRE.equals(state.getBlock().getRegistryName())) {
+        if (!CORE_CAMPFIRE.equals(state.getBlock().getRegistryName()) && !CAMPFIRE.equals(state.getBlock().getRegistryName())
+                && !OUR_CAMPFIRE.equals(state.getBlock().getRegistryName())) {
             return null;
         }
         for (IProperty<?> p : state.getPropertyKeys()) {

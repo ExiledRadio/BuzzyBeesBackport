@@ -1,5 +1,11 @@
 # Stream W: the campfire (a copy of Village & Pillage's)
 
+**Since 1.2.1 the campfire is Backport Core's** (`backportcore:campfire`, Core 1.5.1's shared blocks, Core's
+docs/SHARED_BLOCKS.md). This mod no longer registers a copy. Its `campfire.cookTime`, `extraFoods` and
+`excludedFoods` go to Core's campfire, and V&P's win when both are installed. `campfire.enabled` and packet 35
+are gone. A world's `buzzybeesbackport:campfire` blocks, items and tile entities, and its crackle sound, become
+Core's, with their lit state and what was cooking. What follows describes the copy as it was through 1.2.0.
+
 Package `campfire` (client half in `campfire/client`). Config `campfire`: `enabled` (restart), `cookTime`,
 `extraFoods`, `excludedFoods`, the owner's own four. Packet 35 (`PacketCampfireDowse`). No entities. Built from
 the family's "every mod fully works on its own" rule: bees are calmed by a lit campfire under their hive, and
@@ -77,12 +83,10 @@ states, 7 item models, 121 sound files, 0 errors**. `./gradlew build` last; the 
 *   Anything visual or audible (no client): the models and their animated fire, the smoke plumes and the
     dowsing burst (packet 35 is only encoded, decoded and sent to nobody), the food drawn on the logs, the
     crackle, lava sparks.
-*   With Village & Pillage installed, a world with this mod's campfires: the owner has no remap of
-    `buzzybeesbackport:campfire` onto its own yet (as with Update Aquatic's woodset copies), so such a world
-    stops at FML's missing-blocks prompt. Rule 1 puts that remap in the owner (or Backport Core).
-*   A real world that lost Village & Pillage: the remap is tested through the event, not by loading such a
-    world. What was cooking on the owner's campfires is lost then (1.12.2 has no missing-mapping event for
-    tile entities, so `villagerbackport:campfire` tile entities are skipped and ours start empty).
+*   (Through 1.2.0.) With Village & Pillage installed, a world with this mod's campfires stopped at FML's
+    missing-blocks prompt: nothing remapped `buzzybeesbackport:campfire`. Fixed in 1.2.1 by moving the campfire
+    to Backport Core, which renames both mods' names, and loads both old tile entity ids, as Core's. The
+    upgrade rig at G:/VBPTest/sharedblocks covers it (world-bb).
 
 ## For the integrator
 

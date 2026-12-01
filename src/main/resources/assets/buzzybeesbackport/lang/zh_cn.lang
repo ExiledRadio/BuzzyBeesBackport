@@ -70,16 +70,12 @@ subtitles.buzzybeesbackport.entity.iron_golem.repair=铁傀儡：被修复
 # --- campfire ---
 config.buzzybeesbackport.campfire=营火
 config.buzzybeesbackport.campfire.tooltip=未安装Village & Pillage Backport时的营火。
-config.buzzybeesbackport.campfire.enabled=启用
-config.buzzybeesbackport.campfire.enabled.tooltip=未安装Village & Pillage Backport时，本模组是否添加自己的营火。若已安装，则使用它的营火，此项不起作用。
 config.buzzybeesbackport.campfire.cookTime=烹饪时间
 config.buzzybeesbackport.campfire.cookTime.tooltip=烹饪一个物品所需的时间，单位为刻。1.14为600（30秒），是熔炉的三倍。
 config.buzzybeesbackport.campfire.extraFoods=额外食物
 config.buzzybeesbackport.campfire.extraFoods.tooltip=营火能烹饪什么。默认：所有输入和输出都是食物的熔炉配方，即1.14自己的列表（生肉、生鱼、马铃薯），再加上任何模组的生食。要添加默认未包含的物品，可写为“modid:item”（按熔炉的方式烹饪）或“modid:item=modid:result”（烹饪成指定物品）。在任意一项后加上“:meta”可选择某个变种，例如“minecraft:fish:1=minecraft:cooked_fish:1”。
 config.buzzybeesbackport.campfire.excludedFoods=排除的食物
 config.buzzybeesbackport.campfire.excludedFoods.tooltip=营火拒绝的物品，即使上面的规则会烹饪它们，格式为“modid:item”或“modid:item:meta”。
-tile.buzzybeesbackport.campfire.name=营火
-subtitles.buzzybeesbackport.block.campfire.crackle=营火：噼啪作响
 
 # --- tweaks ---
 config.buzzybeesbackport.tweaks.endStoneBricks=末地石砖硬度
