@@ -70,6 +70,8 @@ Every feature can be turned off in Backport Core's settings screen, under Mod Op
 
 **[Game Drops Backport](https://www.curseforge.com/minecraft/mc-mods/game-drops-backport)**: its sulfur cubes swallow honeycomb blocks and turn sticky, and its camp trees get bee nests.
 
+Mods tested with the backports, with versions: [COMPATIBILITY.md](https://github.com/ExiledRadio/BackportCore/blob/main/docs/COMPATIBILITY.md). Report others in the Discord.
+
 ## Requirements
 
 Minecraft 1.12.2 with Forge 14.23.5.2847 or newer, and [Backport Core](https://www.curseforge.com/minecraft/mc-mods/backport-core) 1.5.1 or newer. The CurseForge app installs Backport Core and Fluidlogged API with it.
