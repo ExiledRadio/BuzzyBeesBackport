@@ -1,6 +1,7 @@
 # 1.3.0
 
 *   The coremod's shared helpers now come from Backport Core 1.6.0 (`AsmUtil`) instead of a copy in this mod. No change in game.
+*   Baby mob models now use Backport Core's shared model code. Nothing changes in game.
 
 Needs Backport Core 1.6.0 or newer.
 
