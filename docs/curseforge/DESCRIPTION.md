@@ -20,7 +20,7 @@ Bees fly between flowers and their nest, gather nectar and make honey. Pollinate
 
 ![Bees over crop rows on the way to their hives](https://media.forgecdn.net/attachments/2315/467/bb-bees-pollinating-crops-jpg.jpg)
 
-![Bees flying home to their hive](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/buzzy-bees/bb-bees-flying-home.gif)
+![Bees flying home to their hive](https://media.forgecdn.net/attachments/description/1788311/description_8bf14ee8-cdc8-44a1-97e5-779cfb8add07.gif)
 
 Bees are neutral. Hit one and its hive mates come after you too. A sting poisons you, and the bee dies a minute later.
 
@@ -36,7 +36,7 @@ Build beehives from planks and honeycomb. When a nest or hive is full, shears gi
 
 ![A bee nest on an oak tree](https://media.forgecdn.net/attachments/2180/908/bb-bee-nest-oak-tree-jpg.jpg)
 
-![Honey dripping from full hives](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/buzzy-bees/bb-honey-dripping.gif)
+![Honey dripping from full hives](https://media.forgecdn.net/attachments/description/1788311/description_12cca17c-b0a4-432b-9942-8e9744f1c369.gif)
 
 ## Honey
 
