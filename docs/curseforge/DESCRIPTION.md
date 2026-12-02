@@ -20,6 +20,8 @@ Bees fly between flowers and their nest, gather nectar and make honey. Pollinate
 
 ![Bees over crop rows on the way to their hives](https://media.forgecdn.net/attachments/2315/467/bb-bees-pollinating-crops-jpg.jpg)
 
+![Bees flying home to their hive](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/buzzy-bees/bb-bees-flying-home.gif)
+
 Bees are neutral. Hit one and its hive mates come after you too. A sting poisons you, and the bee dies a minute later.
 
 Any flower breeds them, and they follow you while you hold one.
@@ -33,6 +35,8 @@ Bee nests grow on oak and birch trees in plains, flower forests and forests. An 
 Build beehives from planks and honeycomb. When a nest or hive is full, shears give honeycomb and a glass bottle gives honey. A campfire underneath keeps the bees calm. Silk Touch moves a nest or hive with its bees inside.
 
 ![A bee nest on an oak tree](https://media.forgecdn.net/attachments/2180/908/bb-bee-nest-oak-tree-jpg.jpg)
+
+![Honey dripping from full hives](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/buzzy-bees/bb-honey-dripping.gif)
 
 ## Honey
 
