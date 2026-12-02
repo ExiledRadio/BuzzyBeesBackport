@@ -1,7 +1,7 @@
 # 1.3.0
 
-*   The coremod's shared helpers now come from Backport Core 1.6.0 (`AsmUtil`) instead of a copy in this mod. No change in game.
-*   Baby mob models now use Backport Core's shared model code. Nothing changes in game.
+*   The jar is now named `Backport-BuzzyBees-1.3.0.jar`. If you install by hand, delete the old `BuzzyBeesBackport-*.jar` first, or Forge stops with a duplicate mod error.
+*   For mod authors: the coremod helpers and baby models use Backport Core's shared code. Nothing changes in game.
 
 Needs Backport Core 1.6.0 or newer.
 
