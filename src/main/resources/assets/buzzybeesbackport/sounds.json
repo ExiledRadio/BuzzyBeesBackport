@@ -106,51 +106,51 @@
   },
   "block.coral_block.break": {
     "sounds": [
-      "buzzybeesbackport:dig/coral1",
-      "buzzybeesbackport:dig/coral2",
-      "buzzybeesbackport:dig/coral3",
-      "buzzybeesbackport:dig/coral4"
+      "backportcore:shared/dig/coral1",
+      "backportcore:shared/dig/coral2",
+      "backportcore:shared/dig/coral3",
+      "backportcore:shared/dig/coral4"
     ],
     "subtitle": "subtitles.block.generic.break"
   },
   "block.coral_block.fall": {
     "sounds": [
-      "buzzybeesbackport:step/coral1",
-      "buzzybeesbackport:step/coral2",
-      "buzzybeesbackport:step/coral3",
-      "buzzybeesbackport:step/coral4",
-      "buzzybeesbackport:step/coral5",
-      "buzzybeesbackport:step/coral6"
+      "backportcore:shared/step/coral1",
+      "backportcore:shared/step/coral2",
+      "backportcore:shared/step/coral3",
+      "backportcore:shared/step/coral4",
+      "backportcore:shared/step/coral5",
+      "backportcore:shared/step/coral6"
     ]
   },
   "block.coral_block.hit": {
     "sounds": [
-      "buzzybeesbackport:step/coral1",
-      "buzzybeesbackport:step/coral2",
-      "buzzybeesbackport:step/coral3",
-      "buzzybeesbackport:step/coral4",
-      "buzzybeesbackport:step/coral5",
-      "buzzybeesbackport:step/coral6"
+      "backportcore:shared/step/coral1",
+      "backportcore:shared/step/coral2",
+      "backportcore:shared/step/coral3",
+      "backportcore:shared/step/coral4",
+      "backportcore:shared/step/coral5",
+      "backportcore:shared/step/coral6"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.coral_block.place": {
     "sounds": [
-      "buzzybeesbackport:dig/coral1",
-      "buzzybeesbackport:dig/coral2",
-      "buzzybeesbackport:dig/coral3",
-      "buzzybeesbackport:dig/coral4"
+      "backportcore:shared/dig/coral1",
+      "backportcore:shared/dig/coral2",
+      "backportcore:shared/dig/coral3",
+      "backportcore:shared/dig/coral4"
     ],
     "subtitle": "subtitles.block.generic.place"
   },
   "block.coral_block.step": {
     "sounds": [
-      "buzzybeesbackport:step/coral1",
-      "buzzybeesbackport:step/coral2",
-      "buzzybeesbackport:step/coral3",
-      "buzzybeesbackport:step/coral4",
-      "buzzybeesbackport:step/coral5",
-      "buzzybeesbackport:step/coral6"
+      "backportcore:shared/step/coral1",
+      "backportcore:shared/step/coral2",
+      "backportcore:shared/step/coral3",
+      "backportcore:shared/step/coral4",
+      "backportcore:shared/step/coral5",
+      "backportcore:shared/step/coral6"
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
