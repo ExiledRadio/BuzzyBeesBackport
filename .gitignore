@@ -19,3 +19,12 @@ __pycache__/
 
 # Backport Core dev jar, copied from BackportCore/build/libs (or its copyToDependents task)
 /deps/
+
+# Plans and internal docs stay local (2026-12-02)
+/ARCHITECTURE.md
+/docs/CORE_REQUESTS.md
+/docs/CREATIVE_TABS.md
+/docs/IN_GAME_CHECKLIST.md
+/docs/PATCHES.md
+/docs/PLAN.md
+/docs/streams/
