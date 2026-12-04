@@ -1,6 +1,6 @@
 # 1.4.0
 
-*   Sound effects and title panoramas shared with other backports now come from Backport Core, so the jar is smaller. Nothing sounds or looks different.
+*   Sound effects shared with other backports now come from Backport Core, so the jar is smaller. Nothing sounds different.
 *   Needs Backport Core 1.7.0 or later.
 
 # 1.3.0
