@@ -1,3 +1,7 @@
+# 1.4.1
+
+*   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding bees to Two by Two and honey to A Balanced Diet no longer reloads every player's advancements.
+
 # 1.4.0
 
 *   Sound effects shared with other backports now come from Backport Core, so the jar is smaller. Nothing sounds different.
