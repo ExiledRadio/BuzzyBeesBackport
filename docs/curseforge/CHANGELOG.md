@@ -1,4 +1,4 @@
-# 1.4.1
+# 1.4.2
 
 *   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding bees to Two by Two and honey to A Balanced Diet no longer reloads every player's advancements.
 
