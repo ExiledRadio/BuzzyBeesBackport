@@ -34,9 +34,8 @@ import java.util.Map;
  * <p>1.12.2 has no way to add to another namespace's advancement file, so the loaded advancement objects
  * get the criterion (their two final fields, by reflection). The server's advancement manager builds new
  * objects when it loads (server start, {@code /reload}), so each server tick checks whether the loaded
- * object is still the one changed; a new one is changed too and every player's progress is read again from
- * their file (what {@code /reload} itself has just done), so their listeners include the new criterion and
- * progress saved for it is kept. Another mod adding its own criteria the same way is kept.
+ * object is still the one changed; a new one is changed too and players listen for the new criterion,
+ * with progress saved for it kept ({@link AdvancementListeners}). Another mod adding its own criteria the same way is kept.
  */
 @Mod.EventBusSubscriber(modid = BuzzyBeesBackport.MOD_ID)
 public final class AdvancementTweaks {
@@ -131,6 +130,8 @@ public final class AdvancementTweaks {
         if (two == twoByTwo && diet == balancedDiet) {
             return;
         }
+        Map<String, Criterion> twoBefore = two == null ? null : AdvancementListeners.criteria(two);
+        Map<String, Criterion> dietBefore = diet == null ? null : AdvancementListeners.criteria(diet);
         boolean changed = false;
         try {
             if (two != null && two != twoByTwo && ForgeRegistries.ENTITIES.containsKey(BEE)) {
@@ -155,8 +156,12 @@ public final class AdvancementTweaks {
         twoByTwo = two;
         balancedDiet = diet;
         if (changed) {
-            // Listeners and progress were built from the old criteria: read them again (from the files).
-            server.getPlayerList().reloadResources();
+            if (two != null) {
+                AdvancementListeners.changed(server, two, twoBefore);
+            }
+            if (diet != null) {
+                AdvancementListeners.changed(server, diet, dietBefore);
+            }
         }
     }
 
