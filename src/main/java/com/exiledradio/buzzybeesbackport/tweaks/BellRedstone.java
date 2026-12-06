@@ -43,16 +43,36 @@ public final class BellRedstone {
         if (!Tweaks.on() || !ModConfig.tweaks.bellRedstone || world.isRemote) {
             return;
         }
+        Block bell = bell();
+        if (bell == null) {
+            return;
+        }
         for (EnumFacing side : event.getNotifiedSides()) {
             BlockPos pos = event.getPos().offset(side);
-            if (BELL.equals(world.getBlockState(pos).getBlock().getRegistryName())) {
+            if (world.getBlockState(pos).getBlock() == bell) {
                 check(world, pos);
             }
         }
-        if (BELL.equals(event.getState().getBlock().getRegistryName())) {
+        if (event.getState().getBlock() == bell) {
             check(world, event.getPos());
         }
     }
+
+    /**
+     * The bell block, found once the registries are done (every block change asks; comparing registry names each
+     * time cost), or null when no mod registers it.
+     */
+    private static Block bell() {
+        if (!bellLooked) {
+            Block b = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(BELL);
+            bell = b == null || b == net.minecraft.init.Blocks.AIR ? null : b;
+            bellLooked = true;
+        }
+        return bell;
+    }
+
+    private static Block bell;
+    private static boolean bellLooked;
 
     /** @return how many bells this has rung since start (the self-test reads it) */
     public static int rings() {
