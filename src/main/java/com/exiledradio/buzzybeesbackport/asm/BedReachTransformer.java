@@ -43,7 +43,9 @@ public final class BedReachTransformer implements IClassTransformer {
         }
         List<MethodInsnNode> range = AsmUtil.calls(sleep, "bedInRange", "func_190774_a", RANGE_DESC);
         List<MethodInsnNode> near = AsmUtil.calls(sleep, "getEntitiesWithinAABB", "func_175647_a", NEAR_DESC);
-        if (range.size() != 1 || near.size() != 1 || range.get(0).getOpcode() != Opcodes.INVOKESPECIAL
+        // bedInRange is private: javac 8 calls it with INVOKESPECIAL, javac 11+ (Cleanroom 0.7's Minecraft) with INVOKEVIRTUAL.
+        int rangeOp = range.isEmpty() ? -1 : range.get(0).getOpcode();
+        if (range.size() != 1 || near.size() != 1 || (rangeOp != Opcodes.INVOKESPECIAL && rangeOp != Opcodes.INVOKEVIRTUAL)
                 || near.get(0).getOpcode() != Opcodes.INVOKEVIRTUAL) {
             BuzzyBeesCore.LOG.warn("P10 bed reach: unexpected shape ({} bedInRange, {} getEntitiesWithinAABB calls); patch skipped.",
                     range.size(), near.size());
