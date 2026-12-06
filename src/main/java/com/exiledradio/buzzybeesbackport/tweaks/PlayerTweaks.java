@@ -113,14 +113,20 @@ public final class PlayerTweaks {
         return world.getEntitiesWithinAABB(type, around, filter);
     }
 
-    /** Sets the bed as the respawn point; "Respawn point set" only when it changed. */
+    /**
+     * Sets the bed as the respawn point; "Respawn point set" only when it changed. A bed that never sets a spawn
+     * (Game Drops' straw bed, whose {@code PlayerSetSpawnEvent} is canceled) says nothing, as 26.4's
+     * {@code can_set_spawn: never}.
+     */
     static void setSpawn(EntityPlayer player, BlockPos bed) {
         BlockPos old = player.getBedLocation(player.dimension);
         if (bed.equals(old) && !player.isSpawnForced(player.dimension)) {
             return;
         }
         player.setSpawnPoint(bed, false);
-        player.sendMessage(new TextComponentTranslation("block.buzzybeesbackport.set_spawn"));
+        if (bed.equals(player.getBedLocation(player.dimension))) {
+            player.sendMessage(new TextComponentTranslation("block.buzzybeesbackport.set_spawn"));
+        }
     }
 
     // ---- items thrown out of the Creative inventory ----

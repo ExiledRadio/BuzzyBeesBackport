@@ -1,5 +1,6 @@
 # 1.4.2
 
+*   Fixed: trying to sleep in Game Drops' straw bed said "Respawn point set", though a straw bed never sets your spawn. The message now shows only when the respawn point really changes.
 *   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding bees to Two by Two and honey to A Balanced Diet no longer reloads every player's advancements.
 
 # 1.4.0
