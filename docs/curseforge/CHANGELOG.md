@@ -2,6 +2,10 @@
 
 *   Fixed: trying to sleep in Game Drops' straw bed said "Respawn point set", though a straw bed never sets your spawn. The message now shows only when the respawn point really changes.
 *   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding bees to Two by Two and honey to A Balanced Diet no longer reloads every player's advancements.
+*   Fixed: the game crashed at startup with Aqua Acrobatics installed.
+*   Fixed: on Cleanroom 0.7, beds kept 1.12.2's reach instead of 1.15's.
+*   Less lag when world generation places blocks next to this mod's blocks.
+*   Needs Backport Core 1.8.0 or later.
 
 # 1.4.0
 
