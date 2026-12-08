@@ -68,6 +68,16 @@ public final class BellRedstone {
         if (pos.getX() >> 4 == chunk.x && pos.getZ() >> 4 == chunk.z && !world.isOutsideBuildHeight(pos)) {
             return chunk.getBlockState(pos);
         }
+        if (world instanceof net.minecraft.world.WorldServer) {
+            net.minecraft.world.gen.ChunkProviderServer provider = ((net.minecraft.world.WorldServer) world).getChunkProvider();
+            int cx = pos.getX() >> 4;
+            int cz = pos.getZ() >> 4;
+            if (provider.getLoadedChunk(cx, cz) == null && !provider.isChunkGeneratedAt(cx, cz)) {
+                // A chunk never generated holds no bell; reading it would generate it on the spot (a structure placed
+                // with updates during worldgen dragged neighbor chunks in this way).
+                return net.minecraft.init.Blocks.AIR.getDefaultState();
+            }
+        }
         return world.getBlockState(pos);
     }
 
