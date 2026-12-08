@@ -12,6 +12,8 @@ All of 1.15 Buzzy Bees, on Minecraft 1.12.2. It needs Backport Core on the clien
 
 > 💬 [Join the Discord](https://discord.gg/kxQvMDJBTN) for bug reports and questions.
 >
+> ☕ [Support the backports on Ko-fi](https://ko-fi.com/exiledradio).
+>
 > 🧩 [Tested mods and known conflicts](https://github.com/ExiledRadio/BackportCore/blob/main/docs/COMPATIBILITY.md): what works with the backports, by version.
 
 ![Beehives around a flower bed in a meadow](https://media.forgecdn.net/attachments/2315/465/bb-meadow-hero-jpg.jpg)
