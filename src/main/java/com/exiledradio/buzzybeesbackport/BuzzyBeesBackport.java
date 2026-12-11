@@ -31,7 +31,7 @@ import org.apache.logging.log4j.Logger;
         acceptedMinecraftVersions = "[1.12.2]",
         // Newer releases, read by Forge's update check and Backport Core's settings screen.
         updateJSON = "https://raw.githubusercontent.com/ExiledRadio/BackportCore/main/updates/buzzybeesbackport.json",
-        dependencies = "required-after:backportcore@[1.8.0,)"
+        dependencies = "required-after:backportcore@[1.9.0,)"
 )
 public final class BuzzyBeesBackport {
 
@@ -55,6 +55,8 @@ public final class BuzzyBeesBackport {
         com.exiledradio.backportcore.shared.campfire.CampfireContent.settings(MOD_ID, () -> ModConfig.campfire.cookTime,
                 () -> ModConfig.campfire.extraFoods, () -> ModConfig.campfire.excludedFoods);
         NetworkHandler.init();
+        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        com.exiledradio.backportcore.advancement.ModernTrigger.handles("minecraft:bee_nest_destroyed", "minecraft:slide_down_block");
         com.exiledradio.buzzybeesbackport.lookfeel.LookAndFeel.preInit();
         com.exiledradio.buzzybeesbackport.common.Compat.preInit();
         com.exiledradio.buzzybeesbackport.nestgen.NestGenerator.preInit();

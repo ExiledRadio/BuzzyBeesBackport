@@ -259,6 +259,10 @@ public class BlockBeehive extends Block {
                 }
                 angerNearbyBees(world, pos);
             }
+            if (player instanceof EntityPlayerMP) {
+                // Today's BeehiveBlock.playerDestroy: the bees still inside (none once they flew out).
+                com.exiledradio.backportcore.advancement.ModernTriggers.beeNestDestroyed((EntityPlayerMP) player, state, tool, hive == null ? 0 : hive.getBeeCount());
+            }
         }
     }
 

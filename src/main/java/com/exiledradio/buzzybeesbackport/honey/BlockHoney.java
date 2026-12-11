@@ -109,6 +109,7 @@ public class BlockHoney extends Block {
         if (isSliding(pos, entity)) {
             if (entity instanceof EntityPlayerMP && world.getTotalWorldTime() % 20L == 0L) {
                 Advancements.grant((EntityPlayerMP) entity, "adventure/honey_block_slide");
+                com.exiledradio.backportcore.advancement.ModernTriggers.slideDownBlock((EntityPlayerMP) entity, state);
             }
             if (entity.motionY < -0.13D) {
                 double scale = -0.05D / entity.motionY;
