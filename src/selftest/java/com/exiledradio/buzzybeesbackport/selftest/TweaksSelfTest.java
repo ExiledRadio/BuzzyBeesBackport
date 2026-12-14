@@ -287,9 +287,11 @@ public final class TweaksSelfTest implements SelfTest {
         c.ok(!edge, "still no ocelots at a jungle's edge");
         c.ok(Math.abs(Tweaks.babyChance(new EntityOcelot(c.world)) - 0.05F) < 1e-6, "an ocelot's baby chance is 5%");
 
+        // One area for all 1,400: an area each would generate and clear 67,200 blocks of terrain.
+        BlockPos at = c.area().add(20, 1, 20);
         int young = 0;
         for (int i = 0; i < 1000; i++) {
-            if (specialSpawn(c, null).isChild()) {
+            if (specialSpawn(c, at, null).isChild()) {
                 young++;
             }
         }
@@ -297,7 +299,7 @@ public final class TweaksSelfTest implements SelfTest {
         MobSpawnerBaseLogic spawner = new TileEntityMobSpawner().getSpawnerBaseLogic();
         int fromSpawner = 0;
         for (int i = 0; i < 200; i++) {
-            if (specialSpawn(c, spawner).isChild()) {
+            if (specialSpawn(c, at, spawner).isChild()) {
                 fromSpawner++;
             }
         }
@@ -307,7 +309,7 @@ public final class TweaksSelfTest implements SelfTest {
         int populating = 0;
         try {
             for (int i = 0; i < 200; i++) {
-                if (specialSpawn(c, null).isChild()) {
+                if (specialSpawn(c, at, null).isChild()) {
                     populating++;
                 }
             }
@@ -317,9 +319,8 @@ public final class TweaksSelfTest implements SelfTest {
         c.eq(0, populating, "no regular-cycle chance during chunk generation");
     }
 
-    private EntityOcelot specialSpawn(Check c, MobSpawnerBaseLogic spawner) {
+    private EntityOcelot specialSpawn(Check c, BlockPos at, MobSpawnerBaseLogic spawner) {
         EntityOcelot ocelot = new EntityOcelot(c.world);
-        BlockPos at = c.area().add(20, 1, 20);
         ocelot.setPosition(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MinecraftForge.EVENT_BUS.post(new LivingSpawnEvent.SpecialSpawn(ocelot, c.world, at.getX() + 0.5F, at.getY(), at.getZ() + 0.5F, spawner));
         return ocelot;

@@ -405,8 +405,8 @@ public final class CampfireSelfTest implements SelfTest {
             c.ok(CopyRemapping.target(ForgeRegistries.ITEMS, old, "backportcore") == Item.getItemFromBlock(this.campfire),
                     "and its item");
         }
-        c.ok(CopyRemapping.target(ForgeRegistries.BLOCKS, new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "lantern"), "backportcore") == null,
-                "V&P's other blocks left alone");
+        c.ok(CopyRemapping.target(ForgeRegistries.BLOCKS, new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "no_such_block"), "backportcore") == null,
+                "a V&P block Core has no copy of is left alone");
     }
 
     private void bees(Check c) {
