@@ -1,3 +1,7 @@
+# Next version
+
+*   **1.15's sounds**: vindicators have a fifth idle sound. Needs Backport Core 1.9.0. Switch: Newer Sounds, in Core's Look and Feel settings (on).
+
 # 1.4.2
 
 *   Fixed: trying to sleep in Game Drops' straw bed said "Respawn point set", though a straw bed never sets your spawn. The message now shows only when the respawn point really changes.

@@ -55,6 +55,9 @@ public final class BuzzyBeesBackport {
         com.exiledradio.backportcore.shared.campfire.CampfireContent.settings(MOD_ID, () -> ModConfig.campfire.cookTime,
                 () -> ModConfig.campfire.extraFoods, () -> ModConfig.campfire.excludedFoods);
         NetworkHandler.init();
+        // 1.15's vindicators also use the fifth idle sound; 1.12.2 has the file but never plays it (Core's lookAndFeel.sounds).
+        com.exiledradio.backportcore.sound.ModernSounds.version("1.15").add("entity.vindication_illager.ambient",
+                com.exiledradio.backportcore.sound.ModernSounds.entry("mob/vindication_illager/idle5"));
         // Today's triggers pack advancements may use; Backport Core tests their conditions.
         com.exiledradio.backportcore.advancement.ModernTrigger.handles("minecraft:bee_nest_destroyed", "minecraft:slide_down_block");
         com.exiledradio.buzzybeesbackport.lookfeel.LookAndFeel.preInit();
