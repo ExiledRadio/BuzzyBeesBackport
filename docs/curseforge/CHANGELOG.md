@@ -1,3 +1,8 @@
+# 1.4.3
+
+*   Data pack advancements can test for broken bee nests and sliding down honey blocks.
+*   Needs Backport Core 1.9.0 or later.
+
 # 1.4.2
 
 *   Fixed: trying to sleep in Game Drops' straw bed said "Respawn point set", though a straw bed never sets your spawn. The message now shows only when the respawn point really changes.
