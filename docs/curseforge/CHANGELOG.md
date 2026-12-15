@@ -1,6 +1,7 @@
 # 1.4.3
 
 *   Data pack advancements can test for broken bee nests and sliding down honey blocks.
+*   Vindicators have their fifth idle sound, as in 1.15. Setting: Core's Newer Sounds (on).
 *   Needs Backport Core 1.9.0 or later.
 
 # 1.4.2
