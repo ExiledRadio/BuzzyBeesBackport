@@ -15,7 +15,7 @@ import org.apache.logging.log4j.Logger;
  * Buzzy Bees Backport: Minecraft 1.15's bees, hives, honey, iron golem repair and smaller changes for 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
  * calls each stream's lifecycle hooks, one line per stream.
